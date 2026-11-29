@@ -65,6 +65,7 @@ if ($null -eq $selectedIndex) {
         }
 
         if ([int]::TryParse($input, [ref]$selectedIndex)) {
+            $selectedIndex--
             if ($selectedIndex -ge 0 -and $selectedIndex -lt $studentDirs.Count) {
                 break
             }
