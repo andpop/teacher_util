@@ -28,29 +28,28 @@ $studentDirs | ForEach-Object {
     if ($pullRequests.count -eq 0) { return }
 
     $activePRs = $pullRequests | Where-Object { $_.state -eq "open" }
-    $archivedPRs = $pullRequests | Where-Object { $_.state -eq "closed" -and $_.merged_at -ne $null }
+    $mergedPRs = $pullRequests | Where-Object { $_.state -eq "closed" -and $_.merged_at -ne $null }
+    $closedPRs = $pullRequests | Where-Object { $_.state -eq "closed" -and $_.merged_at -eq $null }
 
-    if ($activePRs.count -gt 0 -or $archivedPRs.count -gt 0) {
+    if ($activePRs.count -gt 0 -or $mergedPRs.count -gt 0 -or $closedPRs.count -gt 0) {
         Write-Host "--------------------------------------------------------" -ForegroundColor yellow
         Write-Host " Student: $studentName" -ForegroundColor yellow
         Write-Host "--------------------------------------------------------" -ForegroundColor yellow
 
         $allPRNumbers += $activePRs | ForEach-Object { $_.number }
-        $allPRNumbers += $archivedPRs | ForEach-Object { $_.number }
+        $allPRNumbers += $mergedPRs | ForEach-Object { $_.number }
+        $allPRNumbers += $closedPRs | ForEach-Object { $_.number }
 
         $sortedPRNumbers = $allPRNumbers | Sort-Object -Unique
 
         $row = [PSCustomObject]@{
             Repo       = $studentName
             ActivePRs  = $activePRs
-            ArchivedPRs = $archivedPRs
+            MergedPRs  = $mergedPRs
+            ClosedPRs  = $closedPRs
             AllPRs     = $pullRequests | Sort-Object { $_.number }
         }
         $studentData += $row
-
-        # Терминальный вывод
-        $mergedList = $archivedPRs | ForEach-Object { "$($_.number)" }
-        $openList = $activePRs | ForEach-Object { "$($_.number)" }
 
         Write-Host "  PRs: $($sortedPRNumbers -join ', ')" -ForegroundColor darkCyan
 
@@ -63,12 +62,21 @@ $studentDirs | ForEach-Object {
             }
         }
 
-        if ($archivedPRs.count -gt 0) {
+        if ($mergedPRs.count -gt 0) {
             Write-Host ""
-            Write-Host "  [Archived - $($( $archivedPRs ).count)] Merged PRs" -ForegroundColor blue
+            Write-Host "  [Merged - $($( $mergedPRs ).count)] Merged PRs" -ForegroundColor blue
             Write-Host "  $('-' * 55)"
-            foreach ($pr in $archivedPRs) {
+            foreach ($pr in $mergedPRs) {
                 Write-Host "  #$($pr.number)  $($pr.created_at.ToString('dd.MM.yyyy'))  branch: $($pr.head.ref)  title: $($pr.title)" -ForegroundColor darkGray
+            }
+        }
+
+        if ($closedPRs.count -gt 0) {
+            Write-Host ""
+            Write-Host "  [Closed - $($( $closedPRs ).count)] Closed PRs" -ForegroundColor red
+            Write-Host "  $('-' * 55)"
+            foreach ($pr in $closedPRs) {
+                Write-Host "  #$($pr.number)  $($pr.created_at.ToString('dd.MM.yyyy'))  branch: $($pr.head.ref)  title: $($pr.title)" -ForegroundColor darkRed
             }
         }
 
@@ -93,6 +101,7 @@ $html = @"
     th { background: #333; color: white; }
     td:first-child, th:first-child { text-align: left; background: #f0f0f0; font-weight: bold; position: sticky; left: 0; }
     .merged { background-color: #c8e6c9; }
+    .closed { background-color: #ffcc80; }
     .open { background-color: #fff9c4; }
 </style>
 </head>
@@ -133,6 +142,11 @@ foreach ($entry in $studentData) {
             $dateStr = $pr.created_at.ToString('dd.MM.yyyy')
             $branchStr = $pr.head.ref
             $html += "<td class='merged' title='$($pr.title)'>$dateStr<br>$branchStr</td>"
+        }
+        elseif ($pr.state -eq "closed") {
+            $dateStr = $pr.created_at.ToString('dd.MM.yyyy')
+            $branchStr = $pr.head.ref
+            $html += "<td class='closed' title='$($pr.title)'>$dateStr<br>$branchStr</td>"
         }
         else {
             $dateStr = $pr.created_at.ToString('dd.MM.yyyy')
