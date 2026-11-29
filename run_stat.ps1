@@ -37,7 +37,9 @@ if ($studentDirs.Count -eq 0) {
 }
 
 Write-Host "Available student directories:" -ForegroundColor yellow
-$studentDirs | ForEach-Object { Write-Host "  $($_.Name)" -ForegroundColor darkGray }
+for ($i = 0; $i -lt $studentDirs.Count; $i++) {
+    Write-Host "  $($i + 1). $($studentDirs[$i].Name)" -ForegroundColor darkGray
+}
 Write-Host ""
 
 $selectedIndex = $null
