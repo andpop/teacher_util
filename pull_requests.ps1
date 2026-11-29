@@ -38,7 +38,8 @@ function Check-PullRequest {
         Write-Host "Creation date: $datePR" -ForegroundColor yellow
 
         # URL для комментирования PR через GitHub API
-        $prApiUrl = "$($_.base.repo.url)/comments"
+        # base.repo.url — это API URL репозитория, нужно добавить /issues/{number}/comments
+        $prApiUrl = "$($_.base.repo.url)/issues/$($_.number)/comments"
 
         # Основной цикл меню — повторяется после выбора 3 или 4
         while ($true) {
