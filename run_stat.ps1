@@ -1,5 +1,6 @@
 #!pwsh
-$studentDirsPath = "/home/andrey/labs/DB"
+# $studentDirsPath = "/home/andrey/labs/DB"
+$studentDirsPath = "/home/andrey/labs/DBTech"
 $teacherRepo = "https://api.github.com/repos/andpop-mrsu"
 
 $headers = @{}
@@ -106,7 +107,7 @@ $html = @"
 </style>
 </head>
 <body>
-<h2>Статистика Pull Requests — БД</h2>
+<h2>Статистика запросов на слияние для студентов из $studentDirsPath</h2>
 <table>
 <thead>
 <tr>
