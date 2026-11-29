@@ -84,7 +84,9 @@ Write-Host "========================================================" -Foregroun
 $studentData = @()
 $allPRNumbers = @()
 
-$studentDirs | ForEach-Object {
+# Получаем список студентов из выбранного каталога
+$students = Get-ChildItem $studentDirsPath -Attributes Directory
+$students | ForEach-Object {
     $studentName = $_.Name
     $studentRepo = "${teacherRepo}/${studentName}/pulls?state=all"
 
