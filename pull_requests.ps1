@@ -3,18 +3,20 @@ function Check-PullRequest {
         [string]$studentDir
     )
     Process {
+        if ($script:CheckAborted) { return }
+
         $studentRepo = $_.head.repo.clone_url
         $number = $_.number
         $title = $_.title
         $datePR = $_.created_at
         $branch = $task = $_.head.ref
-        
+
         $checkScript = "check_$task.ps1"
-        
-        Write-Host "=====================================================" -ForegroundColor cyan 
-        
-        Write-Host $studentDir -ForegroundColor yellow 
-        
+
+        Write-Host "=====================================================" -ForegroundColor cyan
+
+        Write-Host $studentDir -ForegroundColor yellow
+
         Push-Location $studentDir
         git pull teacher master
         git remote add student $studentRepo
@@ -45,15 +47,23 @@ function Check-PullRequest {
             Write-Host "  2. Skip without comments" -ForegroundColor darkGray
             Write-Host "  3. Add brief comment" -ForegroundColor darkGray
             Write-Host "  4. Add comment on GitHub" -ForegroundColor darkGray
+            Write-Host "  5. Quit check" -ForegroundColor red
             Write-Host ""
 
             do {
-                $prompt = "Select action (1-4): "
+                $prompt = "Select action (1-5): "
                 Write-Host $prompt -NoNewline -ForegroundColor cyan
                 $choice = [Console]::ReadLine()
-            } while ("1", "2", "3", "4" -notcontains $choice)
+            } while ("1", "2", "3", "4", "5" -notcontains $choice)
 
-            if ($choice -eq "3" -or $choice -eq "4") {
+            if ($choice -eq "5") {
+                # Прервать проверку
+                $script:CheckAborted = $true
+                Write-Host ""
+                Write-Host "Check aborted by user." -ForegroundColor yellow
+                return
+            }
+            elseif ($choice -eq "3" -or $choice -eq "4") {
                 # Запрашиваем комментарий
                 $label = if ($choice -eq "3") { "Brief comment" } else { "Comment on GitHub" }
                 Write-Host ""
@@ -95,6 +105,8 @@ function Check-Student {
     param (
         [string]$studentName
     )
+    if ($script:CheckAborted) { return }
+
     Write-Host $studentName
 
     $studentRepo = "${teacherRepo}/${studentName}/pulls"

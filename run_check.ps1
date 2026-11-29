@@ -43,11 +43,21 @@ $logPath = Join-Path $PSScriptRoot "log.txt"
 if (Test-Path $logPath) { Remove-Item $logPath }
 Start-Transcript -Path $logPath -UseMinimalHeader
 
-$studentDirs = Get-ChildItem $studentDirsPath -Attributes Directory
-$studentDirs | ForEach-Object { Check-Student -studentName $_.Name }
+$script:CheckAborted = $false
+$students = Get-ChildItem $studentDirsPath -Attributes Directory
+foreach ($student in $students) {
+    if ($script:CheckAborted) { break }
+    Check-Student -studentName $student.Name
+}
 
 Stop-Transcript
 
-Write-Host ""
-Write-Host "Transcript saved to: $logPath" -ForegroundColor darkGray
+if ($script:CheckAborted) {
+    Write-Host ""
+    Write-Host "Check stopped early." -ForegroundColor yellow
+}
+else {
+    Write-Host ""
+    Write-Host "Transcript saved to: $logPath" -ForegroundColor darkGray
+}
 Write-Host "========================================================" -ForegroundColor cyan
