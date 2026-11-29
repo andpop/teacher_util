@@ -67,7 +67,7 @@ function Check-PullRequest {
                 # Запрашиваем комментарий
                 $label = if ($choice -eq "3") { "Brief comment" } else { "Comment on GitHub" }
                 Write-Host ""
-                Write-Host "  $label: " -NoNewline -ForegroundColor yellow
+                Write-Host "  ${label}: " -NoNewline -ForegroundColor yellow
                 $comment = [Console]::ReadLine()
 
                 # Добавляем комментарий к PR через GitHub API
