@@ -1,23 +1,8 @@
 **********************
 PowerShell transcript start
-Start time: 20261129164526
+Start time: 20261129195149
 **********************
-Transcript started, output file is log.txt
+Transcript started, output file is /home/andrey/projects/teacher_util/log.txt
 304_DB_Ariskin_IV
 304_DB_Bajol_AA
 304_DB_Bashmakov_MI
-304_DB_Berman_IA
-304_DB_CHadin_EYU
-304_DB_CHelnakov_DS
-304_DB_Denisov_MS
-304_DB_Efimkin_KD
-PS>TerminatingError(): "The pipeline has been stopped."
->> TerminatingError(): "The pipeline has been stopped."
->> TerminatingError(): "The pipeline has been stopped."
->> TerminatingError(): "The pipeline has been stopped."
->> $global:?
-True
-**********************
-PowerShell transcript end
-End time: 20261129164530
-**********************
