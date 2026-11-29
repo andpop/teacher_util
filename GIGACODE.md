@@ -12,11 +12,13 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 
 | File | Purpose |
 |---|---|
-| `run_check.ps1` | **Entry point.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Requires `token.txt`. |
-| `run_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. |
+| `run_main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
+| `run_check.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
+| `run_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
 | `pull_requests.ps1` | Defines `Check-PullRequest` and `Check-Student`. Fetches PRs from `api.github.com`, merges the student branch, invokes the matching `check_<Task>.ps1`, and prompts for approval to push results. |
 | `checks_for_task.ps1` | Shared helper functions: `Write-DelimiterString`, `Check-Path` (verifies file existence, optionally prints content), `Check-Command` (runs a CLI command and reports success/failure). |
 | `check_Task01.ps1` … `check_Task08.ps1` | Per-task check scripts. Each expects a `$studentDir` and `$task` parameter and validates that the required submission files exist (e.g. `genres.txt`, `movies.csv`, `ratings.csv`, `README.md`, `sqlite.txt`, etc.). |
+| `config.json` | Configuration file with `baseStudentDir` and `teacherRepo`. |
 | `token.txt` | GitHub API token (listed in `.gitignore`; used for authenticated API calls). |
 | `log.txt` | Transcript log produced by `Start-Transcript` during `run_check.ps1` execution. |
 | `.gitignore` | Ignores `token.txt` to prevent accidental credential leakage. |
@@ -26,15 +28,18 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 ## Architecture
 
 ```
-run_check.ps1
+run_main.ps1 (entry point)
     │
-    ├─► pull_requests.ps1   → Check-Student → Check-PullRequest
-    │                            │                   │
-    │                            │                   └─► git fetch + merge
-    │                            │                   └─► check_<Task>.ps1
-    │                            │                   └─► prompt → git push
+    ├─► run_check.ps1  → pull_requests.ps1 → Check-Student → Check-PullRequest
+    │                              │                   → Check-PullRequest
+    │                                 │                       │
+    │                                 │                       └─► git fetch + merge
+    │                                 │                       └─► check_<Task>.ps1
+    │                                 │                       └─► prompt → git push
+    │                                 │
+    │                                 └─► checks_for_task.ps1  → Check-Path, Check-Command
     │
-    └─► checks_for_task.ps1   → Check-Path, Check-Command (shared helpers)
+    └─► run_stat.ps1  → Generates HTML report + prints per-student PR statistics
 ```
 
 ---
@@ -43,15 +48,26 @@ run_check.ps1
 
 ### Prerequisites
 
-- **Windows PowerShell 7+** (`pwsh`) or PowerShell on Windows.
-- A valid GitHub personal access token saved to `token.txt`.
-- Student lab directories present at the path configured in `run_check.ps1` (default: `/home/andrey/labs/DB`).
+- **PowerShell 7+** (`pwsh`) — works on Linux and Windows.
+- A valid GitHub personal access access token saved to `token.txt`.
+- Student lab directories present at the path configured in `config.json` (`baseStudentDir`).
 - Git remotes configured per student (a `teacher` remote pointing to the instructor's repo).
 
-### Running the Full Check
+### Main Launcher (Recommended)
 
 ```powershell
-pwsh ./run_check.ps1
+pwsh ./run_main.ps1
+```
+
+Interactive menu:
+1. Choose action: **"Проверить задания"**, **"Посмотреть статистику PR"**, or **"Выход"**
+2. Choose student directory from `baseStudentDir`
+3. After completing an action, returns to the main menu for another selection
+
+### Running Checks Directly
+
+```powershell
+pwsh ./run_check.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 This will:
@@ -61,10 +77,10 @@ This will:
 4. For each PR: merge the student branch, run `check_<Task>.ps1`, and prompt whether to push results.
 5. Save all output to `log.txt`.
 
-### Running Statistics
+### Running Statistics Directly
 
 ```powershell
-pwsh ./run_stat.ps1
+pwsh ./run_stat.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 Outputs per-student statistics grouped into two sections:
@@ -72,6 +88,7 @@ Outputs per-student statistics grouped into two sections:
 - **[Archived]** — merged PRs (gray)
 
 For each PR: `#number`, `date`, `branch`, `title`.
+Also generates an HTML report (`pr_report.html`) and opens it in the browser.
 
 ### Running Checks for a Single Task
 
@@ -103,8 +120,8 @@ Each `check_TaskXX.ps1` validates the following files in the student's task dire
 
 | Variable | Location | Default | Description |
 |---|---|---|---|
-| `$studentDirsPath` | `run_check.ps1` | `/home/andrey/labs/DB` | Root directory containing student folders |
-| `$teacherRepo` | `run_check.ps1` | `https://api.github.com/repos/andpop-mrsu` | Base GitHub API URL |
+| `$baseStudentDir` | `config.json` | `/home/andrey/labs` | Root directory containing student folders |
+| `$teacherRepo` | `config.json` | `https://api.github.com/repos/andpop-mrsu` | Base GitHub API URL |
 | Token | `token.txt` | — | GitHub PAT for authenticated API access |
 
 ---
@@ -112,6 +129,7 @@ Each `check_TaskXX.ps1` validates the following files in the student's task dire
 ## Development Conventions
 
 - **Language:** PowerShell (`.ps1`), compatible with PowerShell 7+ (`pwsh`).
+- **Linux executable:** `run_main.ps1` has the executable bit set (`chmod +x`), can be invoked as `./run_main.ps1`.
 - **Structure:** Functions are defined in module-style files and dot-sourced (`.`) by scripts that need them.
 - **Error handling:** Minimal — uses `$?` and `-not ?` patterns for status checks.
 - **Output:** Color-coded (`Write-Host` with `-ForegroundColor`) for visual distinction between success (green), errors (red), and informational messages (blue/cyan/yellow).

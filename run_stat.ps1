@@ -1,7 +1,17 @@
 #!pwsh
 param(
-    [string]$dirIndex = ""
+    [string]$studentDirsPath = ""
 )
+
+if (-not $studentDirsPath) {
+    Write-Host "Usage: pwsh ./run_stat.ps1 -studentDirsPath </path/to/student/dirs>" -ForegroundColor red
+    exit 1
+}
+
+if (-not (Test-Path $studentDirsPath)) {
+    Write-Host "Directory not found: $studentDirsPath" -ForegroundColor red
+    exit 1
+}
 
 # Загружаем конфигурацию
 $configPath = Join-Path $PSScriptRoot "config.json"
@@ -11,7 +21,6 @@ if (-not (Test-Path $configPath)) {
 }
 
 $config = Get-Content $configPath -Raw | ConvertFrom-Json
-$baseStudentDir = $config.baseStudentDir
 $teacherRepo = $config.teacherRepo
 
 $headers = @{}
@@ -22,64 +31,11 @@ if (Test-Path (Join-Path $PSScriptRoot "token.txt")) {
 $headers.Add("Authorization", "Token $token")
 $headers.Add("Accept", "application/vnd.github.v3+json")
 
-# Запрашиваем выбор подкаталога
 Write-Host ""
 Write-Host "========================================================" -ForegroundColor cyan
 Write-Host "           Student Pull Requests Statistics" -ForegroundColor cyan
 Write-Host "========================================================" -ForegroundColor cyan
 Write-Host ""
-
-$studentDirs = Get-ChildItem $baseStudentDir -Attributes Directory
-
-if ($studentDirs.Count -eq 0) {
-    Write-Host "No subdirectories found in $baseStudentDir" -ForegroundColor red
-    exit 1
-}
-
-Write-Host "Available student directories:" -ForegroundColor yellow
-for ($i = 0; $i -lt $studentDirs.Count; $i++) {
-    Write-Host "  $($i + 1). $($studentDirs[$i].Name)" -ForegroundColor darkGray
-}
-Write-Host ""
-
-$selectedIndex = $null
-
-if ($dirIndex -ne "") {
-    if ([int]::TryParse($dirIndex, [ref]$selectedIndex)) {
-        $selectedIndex--
-        if ($selectedIndex -lt 0 -or $selectedIndex -ge $studentDirs.Count) {
-            $selectedIndex = $null
-        }
-    }
-}
-
-if ($null -eq $selectedIndex) {
-    do {
-        $prompt = "Select directory number (1-$($studentDirs.Count)) or 'q' to quit: "
-        Write-Host $prompt -NoNewline -ForegroundColor cyan
-        $input = [Console]::ReadLine()
-
-        if ($null -ne $input -and ($input -eq 'q' -or $input -eq 'Q')) {
-            Write-Host "Cancelled." -ForegroundColor darkGray
-            exit 0
-        }
-
-        if ([int]::TryParse($input, [ref]$selectedIndex)) {
-            $selectedIndex--
-            if ($selectedIndex -ge 0 -and $selectedIndex -lt $studentDirs.Count) {
-                break
-            }
-        }
-        Write-Host "Invalid selection. Please try again." -ForegroundColor red
-    } while ($true)
-}
-
-$selectedDir = $studentDirs[$selectedIndex]
-$studentDirsPath = $selectedDir.FullName
-
-Write-Host ""
-Write-Host "Selected: $studentDirsPath" -ForegroundColor green
-Write-Host "========================================================" -ForegroundColor cyan
 
 # Собираем данные для HTML-таблицы
 $studentData = @()
@@ -175,7 +131,7 @@ $html = @"
     td:first-child, th:first-child { text-align: left; background: #f0f0f0; font-weight: bold; position: sticky; left: 0; }
     .merged { background-color: #c8e6c9; }
     .closed { background-color: #ffcc80; }
-    .open { background-color: #fff9c4; }
+    .open { background-color: #ffff00; }
 </style>
 </head>
 <body>
