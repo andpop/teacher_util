@@ -35,69 +35,58 @@ function Check-PullRequest {
         Write-Host "Task from branch: $branch" -ForegroundColor yellow
         Write-Host "Creation date: $datePR" -ForegroundColor yellow
 
-        Write-Host ""
-        Write-Host "  1. Push without comments" -ForegroundColor darkGray
-        Write-Host "  2. Skip without comments" -ForegroundColor darkGray
-        Write-Host "  3. Add brief comment and push" -ForegroundColor darkGray
-        Write-Host "  4. Add comment on GitHub" -ForegroundColor darkGray
-        Write-Host ""
+        # URL для комментирования PR через GitHub API
+        $prApiUrl = "$($_.base.repo.url)/comments"
 
-        do {
-            $prompt = "Select action (1-4): "
-            Write-Host $prompt -NoNewline -ForegroundColor cyan
-            $choice = [Console]::ReadLine()
-        } while ("1", "2", "3", "4" -notcontains $choice)
-
-        Push-Location $studentDir
-
-        if ($choice -eq "2") {
-            # Skip — ничего не делаем
-        }
-        elseif ($choice -eq "3") {
+        # Основной цикл меню — повторяется после выбора 3 или 4
+        while ($true) {
             Write-Host ""
-            Write-Host "  Brief comment: " -NoNewline -ForegroundColor yellow
-            $comment = [Console]::ReadLine()
-
-            # Сначала пушим
-            git push teacher master
-
-            # Затем добавляем комментарий к PR
-            $prUrl = "https://api.github.com/repos/$($teacherRepo.Split('/')[-2])/$($teacherRepo.Split('/')[-1])/issues/$number/comments"
-            $body = "Teacher comment: $comment"
-            $payload = @{ body = $body } | ConvertTo-Json
-
-            try {
-                Invoke-RestMethod -Uri $prUrl -Headers $headers -Method Post -Body $payload -ContentType "application/json" | Out-Null
-                Write-Host "  Comment posted to PR #$number" -ForegroundColor green
-            }
-            catch {
-                Write-Host "  Failed to post comment: $_" -ForegroundColor red
-            }
-        }
-        elseif ($choice -eq "4") {
+            Write-Host "  1. Push without comments" -ForegroundColor darkGray
+            Write-Host "  2. Skip without comments" -ForegroundColor darkGray
+            Write-Host "  3. Add brief comment" -ForegroundColor darkGray
+            Write-Host "  4. Add comment on GitHub" -ForegroundColor darkGray
             Write-Host ""
-            Write-Host "  Comment on GitHub: " -NoNewline -ForegroundColor yellow
-            $comment = [Console]::ReadLine()
 
-            # Добавляем комментарий к PR
-            $prUrl = "https://api.github.com/repos/$($teacherRepo.Split('/')[-2])/$($teacherRepo.Split('/')[-1])/issues/$number/comments"
-            $body = "Teacher comment: $comment"
-            $payload = @{ body = $body } | ConvertTo-Json
+            do {
+                $prompt = "Select action (1-4): "
+                Write-Host $prompt -NoNewline -ForegroundColor cyan
+                $choice = [Console]::ReadLine()
+            } while ("1", "2", "3", "4" -notcontains $choice)
 
-            try {
-                Invoke-RestMethod -Uri $prUrl -Headers $headers -Method Post -Body $payload -ContentType "application/json" | Out-Null
-                Write-Host "  Comment posted to PR #$number" -ForegroundColor green
+            if ($choice -eq "3" -or $choice -eq "4") {
+                # Запрашиваем комментарий
+                $label = if ($choice -eq "3") { "Brief comment" } else { "Comment on GitHub" }
+                Write-Host ""
+                Write-Host "  $label: " -NoNewline -ForegroundColor yellow
+                $comment = [Console]::ReadLine()
+
+                # Добавляем комментарий к PR через GitHub API
+                $body = "Teacher comment: $comment"
+                $payload = @{ body = $body } | ConvertTo-Json
+
+                try {
+                    Invoke-RestMethod -Uri $prApiUrl -Headers $headers -Method Post -Body $payload -ContentType "application/json" | Out-Null
+                    Write-Host "  Comment posted to PR #$number" -ForegroundColor green
+                }
+                catch {
+                    Write-Host "  Failed to post comment: $_" -ForegroundColor red
+                }
+
+                # После комментария снова выводим меню
+                continue
             }
-            catch {
-                Write-Host "  Failed to post comment: $_" -ForegroundColor red
+            elseif ($choice -eq "1") {
+                # Push without comments — просто пушим
+                Push-Location $studentDir
+                git push teacher master
+                Pop-Location
+                break
+            }
+            else {
+                # Skip — ничего не делаем, выходим
+                break
             }
         }
-        else {
-            # Push without comments (choice 1)
-            git push teacher master
-        }
-
-        Pop-Location
 
     }
 }
