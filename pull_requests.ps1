@@ -48,16 +48,17 @@ function Check-PullRequest {
             Write-Host "  2. Skip without comments" -ForegroundColor darkGray
             Write-Host "  3. Add brief comment" -ForegroundColor darkGray
             Write-Host "  4. Add comment on GitHub" -ForegroundColor darkGray
-            Write-Host "  5. Quit check" -ForegroundColor red
+            Write-Host "  5. Open terminal at student dir" -ForegroundColor darkGray
+            Write-Host "  6. Quit check" -ForegroundColor red
             Write-Host ""
 
             do {
-                $prompt = "Select action (1-5): "
+                $prompt = "Select action (1-6): "
                 Write-Host $prompt -NoNewline -ForegroundColor cyan
                 $choice = [Console]::ReadLine()
-            } while ("1", "2", "3", "4", "5" -notcontains $choice)
+            } while ("1", "2", "3", "4", "5", "6" -notcontains $choice)
 
-            if ($choice -eq "5") {
+            if ($choice -eq "6") {
                 # Прервать проверку
                 $script:CheckAborted = $true
                 Write-Host ""
@@ -91,6 +92,25 @@ function Check-PullRequest {
                 $htmlUrl = "$($_.base.repo.html_url)/pull/$number"
                 Write-Host "  Open in browser: $htmlUrl" -ForegroundColor cyan
                 & xdg-open $htmlUrl 2>/dev/null
+                continue
+            }
+            elseif ($choice -eq "5") {
+                # Открываем терминал в директории студента
+                Write-Host "  Opening terminal at $studentDir" -ForegroundColor cyan
+                if (Test-Path "/usr/bin/gnome-terminal") {
+                    & gnome-terminal --working-directory=$studentDir 2>/dev/null
+                }
+                elseif (Test-Path "/usr/bin/konsole") {
+                    & konsole --workdir=$studentDir 2>/dev/null
+                }
+                elseif (Test-Path "/usr/bin/xterm") {
+                    & xterm -e "cd '$studentDir'; exec bash" 2>/dev/null
+                }
+                else {
+                    # Фолбэк: xdg-open на файл (открывает файловый менеджер)
+                    & xdg-open $studentDir 2>/dev/null
+                    Write-Host "  (terminal not found, opened file manager)" -ForegroundColor darkGray
+                }
                 continue
             }
             elseif ($choice -eq "1") {
