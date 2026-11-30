@@ -200,8 +200,81 @@ $htmlPath = Join-Path $PSScriptRoot "pr_report.html"
 Write-Host " Done. Report saved to: $htmlPath" -ForegroundColor green
 Write-Host " Opening in browser..." -ForegroundColor cyan
 
-# Открываем в браузере в фоне
-Start-Process "xdg-open" $htmlPath
+# Открываем отчёт в браузере — кроссплатформенно
+function Open-FileInBrowser {
+    param([string]$FilePath)
+
+    if ($env:WSL_DISTRO_NAME) {
+        # === WSL ===
+        # В WSL без Desktop Environment нет подходящего способа открыть браузер автоматически.
+        # Показываем путь и Windows-путь для ручного открытия.
+
+        # wslview — новый способ подключения к Windows (WSL 2, ubuntu 24.04+)
+        if (Get-Command wslview -ErrorAction SilentlyContinue) {
+            wslview "$FilePath" 2>$null
+            return
+        }
+
+        # Пробуем браузеры из WSL (firefox, edge и т.д.)
+        $wslBrowsers = @("firefox", "microsoft-edge", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
+        foreach ($browser in $wslBrowsers) {
+            if (Get-Command $browser -ErrorAction SilentlyContinue) {
+                try {
+                    & $browser "$FilePath" 2>$null
+                    return
+                }
+                catch { continue }
+            }
+        }
+
+        # Fallback — показываем путь и Windows-путь
+        $winPath = ""
+        if (Get-Command wslpath -ErrorAction SilentlyContinue) {
+            $winPath = wslpath -w "$FilePath"
+        }
+
+        Write-Host "" -ForegroundColor yellow
+        Write-Host "========================================================" -ForegroundColor yellow
+        Write-Host " Report saved to:" -ForegroundColor yellow
+        Write-Host "   $htmlPath" -ForegroundColor cyan
+        if ($winPath) {
+            Write-Host "   $winPath" -ForegroundColor cyan
+        }
+        Write-Host "========================================================" -ForegroundColor yellow
+        Write-Host ""
+        return
+    }
+    else {
+        # === Нативный Linux ===
+        if (Get-Command xdg-open -ErrorAction SilentlyContinue) {
+            Start-Process xdg-open -ArgumentList $FilePath -NoNewWindow -Wait:$false
+            return
+        }
+
+        # Нативный Linux fallback
+        $browsers = @("firefox", "microsoft-edge", "google-chrome", "chromium-browser")
+        foreach ($browser in $browsers) {
+            if (Get-Command $browser -ErrorAction SilentlyContinue) {
+                try {
+                    Start-Process $browser -ArgumentList $FilePath -NoNewWindow -Wait:$false -ErrorAction Stop
+                    return
+                }
+                catch { continue }
+            }
+        }
+    }
+
+    # === Нативный Windows ===
+    if ($IsWindows -or (Get-Command Invoke-Item -ErrorAction SilentlyContinue)) {
+        Invoke-Item $FilePath
+        return
+    }
+
+    # === Fallback ===
+    Write-Host " Report saved to: $htmlPath" -ForegroundColor yellow
+}
+
+Open-FileInBrowser -FilePath $htmlPath
 
 Write-Host "========================================================" -ForegroundColor cyan
 Write-Host " Done." -ForegroundColor cyan
