@@ -98,6 +98,21 @@ pwsh ./check_Task01.ps1 -studentDir "/path/to/student" -task "Task01"
 
 This validates that the student's submission folder contains all required files.
 
+### PR Evaluation Menu
+
+After checking each student PR, the teacher sees an interactive menu:
+
+| # | Action | Description |
+|---|---|---|
+| 1 | **Push without comments** | Runs `git push teacher master` and proceeds to next PR |
+| 2 | **Skip without comments** | Skips the PR, proceeds to next |
+| 3 | **Add brief comment** | Prompts for comment → posts via GitHub Issues API → shows menu again |
+| 4 | **Add comment on GitHub** | Opens PR page in browser (`xdg-open`) → shows menu again |
+| 5 | **Open terminal at student dir** | Opens a terminal window (gnome-terminal → konsole → xterm) in the student's directory |
+| 6 | **Quit check** | Aborts the entire check, returns to the main menu |
+
+Items 3–5 show the menu again after execution.
+
 ---
 
 ## Submission Requirements (per task check)
