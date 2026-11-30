@@ -64,9 +64,9 @@ function Check-PullRequest {
                 Write-Host "Check aborted by user." -ForegroundColor yellow
                 return
             }
-            elseif ($choice -eq "3" -or $choice -eq "4") {
-                # Запрашиваем комментарий
-                $label = if ($choice -eq "3") { "Brief comment" } else { "Comment on GitHub" }
+            elseif ($choice -eq "3") {
+                # Добавляем комментарий через API
+                $label = "Brief comment"
                 Write-Host ""
                 Write-Host "  ${label}: " -NoNewline -ForegroundColor yellow
                 $comment = [Console]::ReadLine()
@@ -84,6 +84,13 @@ function Check-PullRequest {
                 }
 
                 # После комментария снова выводим меню
+                continue
+            }
+            elseif ($choice -eq "4") {
+                # Открываем страницу PR в браузере
+                $htmlUrl = "$($_.base.repo.html_url)/pull/$number"
+                Write-Host "  Open in browser: $htmlUrl" -ForegroundColor cyan
+                Start-Process $htmlUrl
                 continue
             }
             elseif ($choice -eq "1") {
