@@ -90,7 +90,7 @@ function Check-PullRequest {
                 # Открываем страницу PR в браузере
                 $htmlUrl = "$($_.base.repo.html_url)/pull/$number"
                 Write-Host "  Open in browser: $htmlUrl" -ForegroundColor cyan
-                Start-Process $htmlUrl
+                & xdg-open $htmlUrl 2>/dev/null
                 continue
             }
             elseif ($choice -eq "1") {
