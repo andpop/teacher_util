@@ -60,7 +60,7 @@ pwsh ./run_main.ps1
 ```
 
 Interactive menu:
-1. Choose action: **"Проверить задания"**, **"Посмотреть статистику PR"**, or **"Выход"**
+1. Choose action: **"Check assignments"**, **"View PR statistics"**, or **"Quit"**
 2. Choose student directory from `baseStudentDir`
 3. After completing an action, returns to the main menu for another selection
 
