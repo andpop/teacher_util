@@ -17,9 +17,9 @@ function Show-Menu {
     Write-Host "========================================================" -ForegroundColor cyan
     Write-Host ""
     Write-Host "Available actions:" -ForegroundColor yellow
-    Write-Host "  1. Проверить задания" -ForegroundColor darkGray
-    Write-Host "  2. Посмотреть статистику PR" -ForegroundColor darkGray
-    Write-Host "  3. Выход" -ForegroundColor darkGray
+    Write-Host "  1. Check assignments" -ForegroundColor darkGray
+    Write-Host "  2. View PR statistics" -ForegroundColor darkGray
+    Write-Host "  3. Quit" -ForegroundColor darkGray
     Write-Host ""
 }
 
