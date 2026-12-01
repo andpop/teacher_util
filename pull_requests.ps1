@@ -32,6 +32,12 @@ function Check-PullRequest {
         }
         & $fullCheckScript -studentDir $studentDir -task $task
 
+        Write-Host "--------------------------------------------------" -ForegroundColor cyan
+        Write-Host "Task:  $studentDir/$task" -ForegroundColor cyan
+        Write-Host "--------------------------------------------------" -ForegroundColor cyan
+        Write-Host "Check script: $fullCheckScript" -ForegroundColor cyan
+        Write-Host ""
+
         Write-Host $studentDir -ForegroundColor yellow
         Write-Host $title -ForegroundColor yellow
         Write-Host "Task from branch: $task" -ForegroundColor yellow
