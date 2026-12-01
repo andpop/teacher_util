@@ -91,24 +91,24 @@ function Check-PullRequest {
                 # Открываем страницу PR в браузере
                 $htmlUrl = "$($_.base.repo.html_url)/pull/$number"
                 Write-Host "  Open in browser: $htmlUrl" -ForegroundColor cyan
-                & xdg-open $htmlUrl 2>/dev/null
+                & nohup xdg-open $htmlUrl >/dev/null 2>&1 &
                 continue
             }
             elseif ($choice -eq "5") {
                 # Открываем терминал в директории студента
                 Write-Host "  Opening terminal at $studentDir" -ForegroundColor cyan
                 if (Test-Path "/usr/bin/gnome-terminal") {
-                    & gnome-terminal --working-directory=$studentDir 2>/dev/null
+                    Start-Process gnome-terminal -ArgumentList "--working-directory=$studentDir" -NoNewWindow -Wait:$false
                 }
                 elseif (Test-Path "/usr/bin/konsole") {
-                    & konsole --workdir=$studentDir 2>/dev/null
+                    Start-Process konsole -ArgumentList "--workdir=$studentDir" -NoNewWindow -Wait:$false
                 }
                 elseif (Test-Path "/usr/bin/xterm") {
-                    & xterm -e "cd '$studentDir'; exec bash" 2>/dev/null
+                    Start-Process xterm -ArgumentList "-e", "cd '$studentDir'; exec bash" -NoNewWindow -Wait:$false
                 }
                 else {
-                    # Фолбэк: xdg-open на файл (открывает файловый менеджер)
-                    & xdg-open $studentDir 2>/dev/null
+                    # Фолбэк: xdg-open на директорию (открывает файловый менеджер)
+                    Start-Process xdg-open -ArgumentList $studentDir -NoNewWindow -Wait:$false
                     Write-Host "  (terminal not found, opened file manager)" -ForegroundColor darkGray
                 }
                 continue

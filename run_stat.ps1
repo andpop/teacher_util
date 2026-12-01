@@ -246,22 +246,9 @@ function Open-FileInBrowser {
     }
     else {
         # === Нативный Linux ===
-        if (Get-Command xdg-open -ErrorAction SilentlyContinue) {
-            Start-Process xdg-open -ArgumentList $FilePath -NoNewWindow -Wait:$false
-            return
-        }
-
-        # Нативный Linux fallback
-        $browsers = @("firefox", "microsoft-edge", "google-chrome", "chromium-browser")
-        foreach ($browser in $browsers) {
-            if (Get-Command $browser -ErrorAction SilentlyContinue) {
-                try {
-                    Start-Process $browser -ArgumentList $FilePath -NoNewWindow -Wait:$false -ErrorAction Stop
-                    return
-                }
-                catch { continue }
-            }
-        }
+        # Используем nohup чтобы xdg-open не блокировал терминал
+        & nohup xdg-open $FilePath >/dev/null 2>&1 &
+        return
     }
 
     # === Нативный Windows ===
