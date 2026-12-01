@@ -119,10 +119,10 @@ Write-Host " Generating HTML report..." -ForegroundColor cyan
 # Генерируем HTML
 $html = @"
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Статистика Pull Requests</title>
+<title>Pull Requests Statistics</title>
 <style>
     body { font-family: Consolas, Monaco, monospace; font-size: 13px; margin: 20px; }
     table { border-collapse: collapse; width: 100%; }
@@ -135,11 +135,11 @@ $html = @"
 </style>
 </head>
 <body>
-<h2>Статистика запросов на слияние для студентов из $studentDirsPath</h2>
+<h2>Pull Request Statistics for students from $studentDirsPath</h2>
 <table>
 <thead>
 <tr>
-<th>Репозиторий</th>
+<th>Repository</th>
 "@
 
 # Собираем все уникальные номера PR
