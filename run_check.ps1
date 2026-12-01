@@ -43,8 +43,16 @@ $logPath = Join-Path $PSScriptRoot "log.txt"
 if (Test-Path $logPath) { Remove-Item $logPath }
 Start-Transcript -Path $logPath -UseMinimalHeader
 
+$checksDir = Join-Path $studentDirsPath "Checks"
+if (-not (Test-Path $checksDir)) {
+    Write-Host ""
+    Write-Host "ERROR: Checks directory not found: $checksDir" -ForegroundColor red
+    Stop-Transcript
+    exit 1
+}
+
 $script:CheckAborted = $false
-$students = Get-ChildItem $studentDirsPath -Attributes Directory
+$students = Get-ChildItem $studentDirsPath -Attributes Directory | Where-Object { $_.Name -ne "Checks" }
 foreach ($student in $students) {
     if ($script:CheckAborted) { break }
     Check-Student -studentName $student.Name
