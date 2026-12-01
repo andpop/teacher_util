@@ -11,6 +11,7 @@ function Check-PullRequest {
         $datePR = $_.created_at
         $task = $_.head.ref
         $checkScript = "Checks/check_$task.ps1"
+        $fullCheckScript = "${studentDirsPath}/Checks/check_$task.ps1"
 
         Write-Host "=====================================================" -ForegroundColor cyan
 
@@ -23,13 +24,13 @@ function Check-PullRequest {
         git merge -m "Merge $task from student" student/$task
         Pop-Location
 
-        if (-not (Test-Path "$studentDir/$checkScript")) {
+        if (-not (Test-Path $fullCheckScript)) {
             Write-Host "Task from branch: $task" -ForegroundColor yellow
             Write-Host "Creation date: $datePR" -ForegroundColor yellow
-            Write-Host "Checking script $checkScript not found in student repo" -ForegroundColor red
+            Write-Host "Checking script $checkScript not found" -ForegroundColor red
             return
         }
-        & "$studentDir/$checkScript" -studentDir $studentDir -task $task
+        & $fullCheckScript -studentDir $studentDir -task $task
 
         Write-Host $studentDir -ForegroundColor yellow
         Write-Host $title -ForegroundColor yellow
