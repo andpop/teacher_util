@@ -30,13 +30,14 @@ function Check-PullRequest {
             Write-Host "Checking script $checkScript not found" -ForegroundColor red
             return
         }
-        & $fullCheckScript -studentDir $studentDir -task $task
 
         Write-Host "--------------------------------------------------" -ForegroundColor cyan
         Write-Host "Task:  $studentDir/$task" -ForegroundColor cyan
         Write-Host "--------------------------------------------------" -ForegroundColor cyan
         Write-Host "Check script: $fullCheckScript" -ForegroundColor cyan
         Write-Host ""
+
+        & $fullCheckScript -studentDir $studentDir -task $task
 
         Write-Host $studentDir -ForegroundColor yellow
         Write-Host $title -ForegroundColor yellow
