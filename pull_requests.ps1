@@ -9,9 +9,8 @@ function Check-PullRequest {
         $number = $_.number
         $title = $_.title
         $datePR = $_.created_at
-        $branch = $task = $_.head.ref
-
-        $checkScript = "check_$task.ps1"
+        $task = $_.head.ref
+        $checkScript = "Checks/check_$task.ps1"
 
         Write-Host "=====================================================" -ForegroundColor cyan
 
@@ -24,17 +23,17 @@ function Check-PullRequest {
         git merge -m "Merge $task from student" student/$task
         Pop-Location
 
-        if (-not (Test-Path $checkScript)) {
-            Write-Host "Task from branch: $branch" -ForegroundColor yellow
+        if (-not (Test-Path "$studentDir/$checkScript")) {
+            Write-Host "Task from branch: $task" -ForegroundColor yellow
             Write-Host "Creation date: $datePR" -ForegroundColor yellow
-            Write-Host "Checking script $checkScript not found" -ForegroundColor red
+            Write-Host "Checking script $checkScript not found in student repo" -ForegroundColor red
             return
         }
-        & .\$checkScript -studentDir $studentDir -task $task
+        & "$studentDir/$checkScript" -studentDir $studentDir -task $task
 
         Write-Host $studentDir -ForegroundColor yellow
         Write-Host $title -ForegroundColor yellow
-        Write-Host "Task from branch: $branch" -ForegroundColor yellow
+        Write-Host "Task from branch: $task" -ForegroundColor yellow
         Write-Host "Creation date: $datePR" -ForegroundColor yellow
 
         # URL для комментирования PR через GitHub API
