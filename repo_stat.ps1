@@ -45,10 +45,10 @@ if ($students.Count -eq 0) {
 }
 
 # Собираем данные для HTML-таблицы
-$studentData = @()
 $allTaskFiles = @{}  # хеш всех уникальных task файлов
+$studentData = @()
 
-# Первый проход: собираем все уникальные имена файлов task*.md
+# Один проход: собираем и уникальные файлы, и карты студентов
 foreach ($student in $students) {
     $studentName = $student.Name
     $repoUrl = "${teacherRepo}/${studentName}"
@@ -63,55 +63,19 @@ foreach ($student in $students) {
         continue
     }
 
-    # Ищем .md файлы в корне репозитория (task*.md, регистр не важен)
     $taskFileObjects = $tree.tree | Where-Object { $_.path -cmatch '^[Tt]ask\d+\.md$' }
     $taskFileObjects = @($taskFileObjects)
 
-    foreach ($tf in $taskFileObjects) {
-        if ($tf.path -and $tf.path.Trim()) {
-            if (-not $allTaskFiles.ContainsKey($tf.path)) {
-                $allTaskFiles[$tf.path] = $true
-            }
-        }
-    }
-}
-
-$sortedTaskFiles = @($allTaskFiles.Keys) | ForEach-Object {
-    [PSCustomObject]@{
-        path = $_
-        sortNum = [int]($_ -replace '[Tt]ask(\d+)\.md', '$1')
-    }
-} | Sort-Object sortNum | ForEach-Object { $_.path }
-
-if ($sortedTaskFiles.Count -eq 0) {
-    Write-Host "No task files (task*.md) found in any student repo." -ForegroundColor yellow
-    exit 0
-}
-
-# Второй проход: собираем данные по каждому студенту
-foreach ($student in $students) {
-    $studentName = $student.Name
-    $repoUrl = "${teacherRepo}/${studentName}"
-
-    try {
-        $repoInfo = Invoke-RestMethod -Uri "$repoUrl" -Headers $headers -ErrorAction Stop
-        $branch = $repoInfo.default_branch
-        $treeUrl = "${teacherRepo}/${studentName}/git/trees/${branch}?recursive=1"
-        $tree = Invoke-RestMethod -Uri $treeUrl -Headers $headers -ErrorAction Stop
-    }
-    catch {
-        continue
-    }
+    if ($taskFileObjects.Count -eq 0) { continue }
 
     $taskMap = @{}
-    $taskFileObjects = $tree.tree | Where-Object { $_.path -cmatch '^[Tt]ask\d+\.md$' }
-    $taskFileObjects = @($taskFileObjects)
-
     foreach ($tf in $taskFileObjects) {
-        $taskMap[$tf.path] = @{ path = $tf.path }
+        $path = $tf.path
+        $taskMap[$path] = @{ path = $path }
+        if (-not $allTaskFiles.ContainsKey($path)) {
+            $allTaskFiles[$path] = $true
+        }
     }
-
-    if ($taskMap.Count -eq 0) { continue }
 
     $row = [PSCustomObject]@{
         Repo      = $studentName
@@ -123,20 +87,32 @@ foreach ($student in $students) {
     Write-Host "--------------------------------------------------------" -ForegroundColor yellow
     Write-Host " Student: $studentName" -ForegroundColor yellow
     Write-Host "--------------------------------------------------------" -ForegroundColor yellow
-    foreach ($tf in $sortedTaskFiles) {
-        if ($taskMap.ContainsKey($tf)) {
-            Write-Host "  [OK] $tf" -ForegroundColor green
-        }
-        else {
-            Write-Host "  [--] $tf" -ForegroundColor darkGray
-        }
-    }
-    Write-Host ""
 }
 
-if ($studentData.Count -eq 0) {
+if ($allTaskFiles.Count -eq 0 -or $studentData.Count -eq 0) {
     Write-Host "No task files (task*.md) found in any student repo." -ForegroundColor yellow
     exit 0
+}
+
+$sortedTaskFiles = @($allTaskFiles.Keys) | ForEach-Object {
+    [PSCustomObject]@{
+        path = $_
+        sortNum = [int]($_ -replace '[Tt]ask(\d+)\.md', '$1')
+    }
+} | Sort-Object sortNum | ForEach-Object { $_.path }
+
+# Выводим наличие файлов у каждого студента
+foreach ($entry in $studentData) {
+    Write-Host ""
+    Write-Host "  [OK] $($entry.TaskFiles.Count) task files found" -ForegroundColor green
+    foreach ($tf in $sortedTaskFiles) {
+        if ($entry.TaskFiles.ContainsKey($tf)) {
+            Write-Host "    [OK] $tf" -ForegroundColor green
+        }
+        else {
+            Write-Host "    [--] $tf" -ForegroundColor darkGray
+        }
+    }
 }
 
 Write-Host "========================================================" -ForegroundColor cyan
