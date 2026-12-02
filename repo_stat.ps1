@@ -59,7 +59,7 @@ $students | ForEach-Object {
         $tree = Invoke-RestMethod -Uri $treeUrl -Headers $headers -ErrorAction Stop
     }
     catch {
-        Write-Host "  Failed to get tree for $studentName: $_" -ForegroundColor darkGray
+        Write-Host "  Failed to get tree for ${studentName}: $_" -ForegroundColor darkGray
         return
     }
 
