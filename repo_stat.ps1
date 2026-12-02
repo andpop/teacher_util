@@ -83,10 +83,21 @@ foreach ($student in $students) {
     }
     $studentData += $row
 
-    # Консольный вывод
-    Write-Host "--------------------------------------------------------" -ForegroundColor yellow
-    Write-Host " Student: $studentName" -ForegroundColor yellow
-    Write-Host "--------------------------------------------------------" -ForegroundColor yellow
+# Консольный вывод сразу после обработки студента
+Write-Host "--------------------------------------------------------" -ForegroundColor yellow
+Write-Host " Student: $studentName" -ForegroundColor yellow
+Write-Host "--------------------------------------------------------" -ForegroundColor yellow
+foreach ($tf in $sortedTaskFiles) {
+    if ($taskMap.ContainsKey($tf)) {
+        Write-Host "  [OK] $tf" -ForegroundColor green
+    }
+    else {
+        Write-Host "  [--] $tf" -ForegroundColor darkGray
+    }
+}
+Write-Host ""
+# Форсируем вывод на экран — буферизация Write-Host
+[Console]::Out.Flush()
 }
 
 if ($allTaskFiles.Count -eq 0 -or $studentData.Count -eq 0) {
@@ -100,20 +111,6 @@ $sortedTaskFiles = @($allTaskFiles.Keys) | ForEach-Object {
         sortNum = [int]($_ -replace '[Tt]ask(\d+)\.md', '$1')
     }
 } | Sort-Object sortNum | ForEach-Object { $_.path }
-
-# Выводим наличие файлов у каждого студента
-foreach ($entry in $studentData) {
-    Write-Host ""
-    Write-Host "  [OK] $($entry.TaskFiles.Count) task files found" -ForegroundColor green
-    foreach ($tf in $sortedTaskFiles) {
-        if ($entry.TaskFiles.ContainsKey($tf)) {
-            Write-Host "    [OK] $tf" -ForegroundColor green
-        }
-        else {
-            Write-Host "    [--] $tf" -ForegroundColor darkGray
-        }
-    }
-}
 
 Write-Host "========================================================" -ForegroundColor cyan
 Write-Host " Generating HTML report..." -ForegroundColor cyan
