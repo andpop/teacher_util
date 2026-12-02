@@ -68,7 +68,7 @@ foreach ($student in $students) {
     $taskFileObjects = @($taskFileObjects)
 
     foreach ($tf in $taskFileObjects) {
-        if ($tf -and $tf.Trim()) {
+        if ($tf.path -and $tf.path.Trim()) {
             if (-not $allTaskFiles.ContainsKey($tf.path)) {
                 $allTaskFiles[$tf.path] = $true
             }
