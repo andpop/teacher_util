@@ -12,7 +12,7 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 
 | File | Purpose |
 |---|---|
-| `run_main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
+| `main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
 | `check_prs.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
 | `pr_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
 | `pull_requests.ps1` | Defines `Check-PullRequest` and `Check-Student`. Fetches PRs from `api.github.com`, merges the student branch, invokes the matching `check_<Task>.ps1`, and prompts for approval to push results. |
@@ -28,7 +28,7 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 ## Architecture
 
 ```
-run_main.ps1 (entry point)
+main.ps1 (entry point)
     │
     ├─► check_prs.ps1  → pull_requests.ps1 → Check-Student → Check-PullRequest
     │                              │                   → Check-PullRequest
@@ -56,7 +56,7 @@ run_main.ps1 (entry point)
 ### Main Launcher (Recommended)
 
 ```powershell
-pwsh ./run_main.ps1
+pwsh ./main.ps1
 ```
 
 Interactive menu:
@@ -144,11 +144,11 @@ Each `check_TaskXX.ps1` validates the following files in the student's task dire
 ## Development Conventions
 
 - **Language:** PowerShell (`.ps1`), compatible with PowerShell 7+ (`pwsh`).
-- **Linux executable:** `run_main.ps1` has the executable bit set (`chmod +x`), can be invoked as `./run_main.ps1`.
+- **Linux executable:** `main.ps1` has the executable bit set (`chmod +x`), can be invoked as `./main.ps1`.
 - **Structure:** Functions are defined in module-style files and dot-sourced (`.`) by scripts that need them.
 - **Error handling:** Minimal — uses `$?` and `-not ?` patterns for status checks.
 - **Output:** Color-coded (`Write-Host` with `-ForegroundColor`) for visual distinction between success (green), errors (red), and informational messages (blue/cyan/yellow).
-- **Logging:** `Start-Transcript` / `Stop-Transcript` in `run_check.ps1` captures all output to `log.txt`.
+- **Logging:** `Start-Transcript` / `Stop-Transcript` in `check_prs.ps1` captures all output to `log.txt`.
 
 ---
 
