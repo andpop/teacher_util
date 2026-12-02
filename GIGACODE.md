@@ -13,7 +13,7 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 | File | Purpose |
 |---|---|
 | `run_main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
-| `run_check.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
+| `check_prs.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
 | `pr_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
 | `pull_requests.ps1` | Defines `Check-PullRequest` and `Check-Student`. Fetches PRs from `api.github.com`, merges the student branch, invokes the matching `check_<Task>.ps1`, and prompts for approval to push results. |
 | `checks_for_task.ps1` | Shared helper functions: `Write-DelimiterString`, `Check-Path` (verifies file existence, optionally prints content), `Check-Command` (runs a CLI command and reports success/failure). |
@@ -30,7 +30,7 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 ```
 run_main.ps1 (entry point)
     │
-    ├─► run_check.ps1  → pull_requests.ps1 → Check-Student → Check-PullRequest
+    ├─► check_prs.ps1  → pull_requests.ps1 → Check-Student → Check-PullRequest
     │                              │                   → Check-PullRequest
     │                                 │                       │
     │                                 │                       └─► git fetch + merge
@@ -67,7 +67,7 @@ Interactive menu:
 ### Running Checks Directly
 
 ```powershell
-pwsh ./run_check.ps1 -studentDirsPath "/home/andrey/labs"
+pwsh ./check_prs.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 This will:

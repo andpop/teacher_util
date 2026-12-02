@@ -4,7 +4,7 @@ param(
 )
 
 if (-not $studentDirsPath) {
-    Write-Host "Usage: pwsh ./run_check.ps1 -studentDirsPath </path/to/student/dirs>" -ForegroundColor red
+    Write-Host "Usage: pwsh ./check_prs.ps1 -studentDirsPath </path/to/student/dirs>" -ForegroundColor red
     exit 1
 }
 
