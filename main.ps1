@@ -19,7 +19,8 @@ function Show-Menu {
     Write-Host "Available actions:" -ForegroundColor yellow
     Write-Host "  1. Check assignments" -ForegroundColor darkGray
     Write-Host "  2. View PR statistics" -ForegroundColor darkGray
-    Write-Host "  3. Quit" -ForegroundColor darkGray
+    Write-Host "  3. View task statistics" -ForegroundColor darkGray
+    Write-Host "  4. Quit" -ForegroundColor darkGray
     Write-Host ""
 }
 
@@ -28,7 +29,7 @@ do {
     Show-Menu
 
     do {
-        $prompt = "Select action number (1-3) or 'q' to quit: "
+        $prompt = "Select action number (1-4) or 'q' to quit: "
         Write-Host $prompt -NoNewline -ForegroundColor cyan
         $input = [Console]::ReadLine()
 
@@ -40,21 +41,27 @@ do {
 
         $actionChoice = $null
         if ([int]::TryParse($input, [ref]$actionChoice)) {
-            if ($actionChoice -ge 1 -and $actionChoice -le 3) {
+            if ($actionChoice -ge 1 -and $actionChoice -le 4) {
                 break
             }
         }
         Write-Host "Invalid selection. Please try again." -ForegroundColor red
     } while ($true)
 
-    if ($actionChoice -eq 3) {
+    if ($actionChoice -eq 4) {
         Write-Host ""
         Write-Host "Goodbye!" -ForegroundColor darkGray
         exit 0
     }
 
-    $scriptName = if ($actionChoice -eq 1) { "./check_prs.ps1" } else { "./pr_stat.ps1" }
-    $label = if ($actionChoice -eq 1) { "Проверка заданий" } else { "Статистика PR" }
+    $scriptMap = @{
+        1 = @{ script = "./check_prs.ps1";  label = "Check assignments" }
+        2 = @{ script = "./pr_stat.ps1";    label = "View PR statistics" }
+        3 = @{ script = "./repo_stat.ps1";  label = "View task statistics" }
+    }
+    $current = $scriptMap[$actionChoice]
+    $scriptName = $current.script
+    $label = $current.label
 
     Write-Host ""
     Write-Host "Selected: $label" -ForegroundColor green
