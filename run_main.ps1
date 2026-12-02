@@ -53,7 +53,7 @@ do {
         exit 0
     }
 
-    $scriptName = if ($actionChoice -eq 1) { "./run_check.ps1" } else { "./run_stat.ps1" }
+    $scriptName = if ($actionChoice -eq 1) { "./run_check.ps1" } else { "./pr_stat.ps1" }
     $label = if ($actionChoice -eq 1) { "Проверка заданий" } else { "Статистика PR" }
 
     Write-Host ""

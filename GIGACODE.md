@@ -14,7 +14,7 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 |---|---|
 | `run_main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
 | `run_check.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
-| `run_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
+| `pr_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
 | `pull_requests.ps1` | Defines `Check-PullRequest` and `Check-Student`. Fetches PRs from `api.github.com`, merges the student branch, invokes the matching `check_<Task>.ps1`, and prompts for approval to push results. |
 | `checks_for_task.ps1` | Shared helper functions: `Write-DelimiterString`, `Check-Path` (verifies file existence, optionally prints content), `Check-Command` (runs a CLI command and reports success/failure). |
 | `check_Task01.ps1` … `check_Task08.ps1` | Per-task check scripts. Each expects a `$studentDir` and `$task` parameter and validates that the required submission files exist (e.g. `genres.txt`, `movies.csv`, `ratings.csv`, `README.md`, `sqlite.txt`, etc.). |
@@ -39,7 +39,7 @@ run_main.ps1 (entry point)
     │                                 │
     │                                 └─► checks_for_task.ps1  → Check-Path, Check-Command
     │
-    └─► run_stat.ps1  → Generates HTML report + prints per-student PR statistics
+    └─► pr_stat.ps1  → Generates HTML report + prints per-student PR statistics
 ```
 
 ---
@@ -80,7 +80,7 @@ This will:
 ### Running Statistics Directly
 
 ```powershell
-pwsh ./run_stat.ps1 -studentDirsPath "/home/andrey/labs"
+pwsh ./pr_stat.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 Outputs per-student statistics grouped into two sections:
