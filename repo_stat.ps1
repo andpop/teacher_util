@@ -54,36 +54,60 @@ $students | ForEach-Object {
     # Получаем информацию о репозитории через API
     $repoUrl = "${teacherRepo}/${studentName}"
 
+    Write-Host "  [DEBUG] Processing student: ${studentName}" -ForegroundColor magenta
+    Write-Host "  [DEBUG] Repo URL: ${repoUrl}" -ForegroundColor magenta
+
     try {
         $repoInfo = Invoke-RestMethod -Uri "$repoUrl" -Headers $headers -ErrorAction Stop
-        $apiUrl = $repoInfo.html_url -replace '^https?://', 'https://api.github.com/repos/'
-        $branch = "master"
-        if ($repoInfo.default_branch) { $branch = $repoInfo.default_branch }
+        $fullName = $repoInfo.full_name
+        $branch = $repoInfo.default_branch
 
-        $treeUrl = "$apiUrl/git/trees/$branch?recursive=1"
+        Write-Host "  [DEBUG] fullName: ${fullName}, branch: ${branch}" -ForegroundColor magenta
+
+        # Используем тот же формат URL, что и в pr_stat.ps1
+        $treeUrl = "${teacherRepo}/${studentName}/git/trees/${branch}?recursive=1"
+        Write-Host "  [DEBUG] Tree URL: ${treeUrl}" -ForegroundColor magenta
         $tree = Invoke-RestMethod -Uri $treeUrl -Headers $headers -ErrorAction Stop
     }
     catch {
-        return
+        Write-Host "  [DEBUG] Failed for ${studentName}: $_" -ForegroundColor magenta
+        continue
     }
 
-    # Ищем файлы task*.md
+    # Ищем файлы task*.md (.md файлы внутри директорий Task\d+)
     $taskFiles = @()
     if ($tree.tree) {
-        $taskFiles = $tree.tree | Where-Object { $_.path -match '^task\d+\.md$' } | Sort-Object { [int]($_.path -replace 'task(\d+)\.md', '$1') }
+        # Дебаг: вывести первые 10 файлов из tree
+        Write-Host "  [DEBUG] Tree contains $($tree.tree.Count) items" -ForegroundColor magenta
+        $sampleFiles = $tree.tree | Select-Object -First 10 | ForEach-Object { $_.path }
+        Write-Host "  [DEBUG] Sample files: $($sampleFiles -join ', ')" -ForegroundColor magenta
+
+        # Ищем .md файлы в корне репозитория (Task*.md, регистр не важен)
+        $taskFileObjects = $tree.tree | Where-Object { $_.path -cmatch '^[Tt]ask\d+\.md$' }
+        $taskFiles = @()
+        foreach ($tf in $taskFileObjects) {
+            $taskFiles += $tf.path
+        }
     }
 
-    if ($taskFiles.Count -eq 0) { return }
-
-    # Собираем все уникальные имена файлов
+    # Собираем все уникальные имена файлов (даже если task файлов нет — логируем)
     foreach ($tf in $taskFiles) {
-        if (-not $allTaskFiles.ContainsKey($tf.path)) {
-            $allTaskFiles[$tf.path] = $true
+        if ($tf -and $tf.Trim()) {
+            if (-not $allTaskFiles.ContainsKey($tf)) {
+                $allTaskFiles[$tf] = $true
+            }
         }
     }
 }
 
-$sortedTaskFiles = @($allTaskFiles.Keys) | Sort-Object { [int]($_ -replace 'task(\d+)\.md', '$1') }
+$sortedTaskFiles = @($allTaskFiles.Keys) | ForEach-Object {
+    [PSCustomObject]@{
+        path = $_
+        sortNum = [int]($_ -replace '[Tt]ask(\d+)\.md', '$1')
+    }
+} | Sort-Object sortNum | ForEach-Object { $_.path }
+Write-Host "DEBUG: allTaskFiles count: $($allTaskFiles.Count)" -ForegroundColor magenta
+Write-Host "DEBUG: sortedTaskFiles count: $($sortedTaskFiles.Count)" -ForegroundColor magenta
 if ($sortedTaskFiles.Count -eq 0) {
     Write-Host "No task files (task*.md) found in any student repo." -ForegroundColor yellow
     exit 0
@@ -96,21 +120,22 @@ $students | ForEach-Object {
 
     try {
         $repoInfo = Invoke-RestMethod -Uri "$repoUrl" -Headers $headers -ErrorAction Stop
-        $apiUrl = $repoInfo.html_url -replace '^https?://', 'https://api.github.com/repos/'
-        $branch = "master"
-        if ($repoInfo.default_branch) { $branch = $repoInfo.default_branch }
+        $fullName = $repoInfo.full_name
+        $branch = $repoInfo.default_branch
 
-        $treeUrl = "$apiUrl/git/trees/$branch?recursive=1"
+        $treeUrl = "${teacherRepo}/${fullName}/git/trees/${branch}?recursive=1"
         $tree = Invoke-RestMethod -Uri $treeUrl -Headers $headers -ErrorAction Stop
     }
     catch {
-        return
+        Write-Host "  [DEBUG] Failed for ${studentName}: $_" -ForegroundColor magenta
+        continue
     }
 
     $taskMap = @{}
     if ($tree.tree) {
-        $taskFiles = $tree.tree | Where-Object { $_.path -match '^task\d+\.md$' }
-        foreach ($tf in $taskFiles) {
+        $taskFileObjects = $tree.tree | Where-Object { $_.path -cmatch '^[Tt]ask\d+\.md$' }
+        Write-Host "  Found $($taskFileObjects.Count) task files for ${studentName}" -ForegroundColor magenta
+        foreach ($tf in $taskFileObjects) {
             $taskMap[$tf.path] = @{
                 path = $tf.path
             }
