@@ -15,6 +15,7 @@ The tooling fetches open pull requests from each student's GitHub repository, me
 | `main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
 | `check_prs.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
 | `pr_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
+| `repo_stat.ps1` | **Repository tasks statistics.** Scans student repositories (branch `main`) for `task*.md` files via GitHub API and generates an HTML table showing which students have which task files. Accepts `-$studentDirsPath` parameter. |
 | `pull_requests.ps1` | Defines `Check-PullRequest` and `Check-Student`. Fetches PRs from `api.github.com`, merges the student branch, invokes the matching `check_<Task>.ps1`, and prompts for approval to push results. |
 | `checks_for_task.ps1` | Shared helper functions: `Write-DelimiterString`, `Check-Path` (verifies file existence, optionally prints content), `Check-Command` (runs a CLI command and reports success/failure). |
 | `check_Task01.ps1` … `check_Task08.ps1` | Per-task check scripts. Each expects a `$studentDir` and `$task` parameter and validates that the required submission files exist (e.g. `genres.txt`, `movies.csv`, `ratings.csv`, `README.md`, `sqlite.txt`, etc.). |
@@ -40,6 +41,7 @@ main.ps1 (entry point)
     │                                 └─► checks_for_task.ps1  → Check-Path, Check-Command
     │
     └─► pr_stat.ps1  → Generates HTML report + prints per-student PR statistics
+    └─► repo_stat.ps1 → Generates HTML report + prints per-student task file stats
 ```
 
 ---
@@ -60,7 +62,7 @@ pwsh ./main.ps1
 ```
 
 Interactive menu:
-1. Choose action: **"Check assignments"**, **"View PR statistics"**, or **"Quit"**
+1. Choose action: **"Check assignments"**, **"View PR statistics"**, **"View task statistics"**, or **"Quit"**
 2. Choose student directory from `baseStudentDir`
 3. After completing an action, returns to the main menu for another selection
 
@@ -77,7 +79,7 @@ This will:
 4. For each PR: merge the student branch, run `check_<Task>.ps1`, and prompt whether to push results.
 5. Save all output to `log.txt`.
 
-### Running Statistics Directly
+### Running PR Statistics
 
 ```powershell
 pwsh ./pr_stat.ps1 -studentDirsPath "/home/andrey/labs"
@@ -89,6 +91,15 @@ Outputs per-student statistics grouped into two sections:
 
 For each PR: `#number`, `date`, `branch`, `title`.
 Also generates an HTML report (`pr_report.html`) and opens it in the browser.
+
+### Running Task Statistics
+
+```powershell
+pwsh ./repo_stat.ps1 -studentDirsPath "/home/andrey/labs"
+```
+
+Scans each student's repository (branch `main`) for `task*.md` files via GitHub API.
+Generates an HTML report (`repo_task_report.html`) with a table showing which students have which task files.
 
 ### Running Checks for a Single Task
 
