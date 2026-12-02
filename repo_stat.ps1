@@ -48,18 +48,22 @@ if ($students.Count -eq 0) {
 $studentData = @()
 $allTaskFiles = @{}  # хеш всех уникальных task файлов
 
+# Сначала собираем все уникальные имена файлов task*.md
 $students | ForEach-Object {
     $studentName = $_.Name
-    $repoName = "${teacherRepo}/${studentName}"
-
-    # Получаем список файлов из ветки main
-    $treeUrl = "$repoName/git/trees/main?recursive=1"
+    # Получаем информацию о репозитории через API
+    $repoUrl = "${teacherRepo}/${studentName}"
 
     try {
+        $repoInfo = Invoke-RestMethod -Uri "$repoUrl" -Headers $headers -ErrorAction Stop
+        $apiUrl = $repoInfo.html_url -replace '^https?://', 'https://api.github.com/repos/'
+        $branch = "master"
+        if ($repoInfo.default_branch) { $branch = $repoInfo.default_branch }
+
+        $treeUrl = "$apiUrl/git/trees/$branch?recursive=1"
         $tree = Invoke-RestMethod -Uri $treeUrl -Headers $headers -ErrorAction Stop
     }
     catch {
-        Write-Host "  Failed to get tree for ${studentName}: $_" -ForegroundColor darkGray
         return
     }
 
@@ -88,10 +92,15 @@ if ($sortedTaskFiles.Count -eq 0) {
 # Второй проход: собираем данные по каждому студенту
 $students | ForEach-Object {
     $studentName = $_.Name
-    $repoName = "${teacherRepo}/${studentName}"
+    $repoUrl = "${teacherRepo}/${studentName}"
 
-    $treeUrl = "$repoName/git/trees/main?recursive=1"
     try {
+        $repoInfo = Invoke-RestMethod -Uri "$repoUrl" -Headers $headers -ErrorAction Stop
+        $apiUrl = $repoInfo.html_url -replace '^https?://', 'https://api.github.com/repos/'
+        $branch = "master"
+        if ($repoInfo.default_branch) { $branch = $repoInfo.default_branch }
+
+        $treeUrl = "$apiUrl/git/trees/$branch?recursive=1"
         $tree = Invoke-RestMethod -Uri $treeUrl -Headers $headers -ErrorAction Stop
     }
     catch {
@@ -103,9 +112,7 @@ $students | ForEach-Object {
         $taskFiles = $tree.tree | Where-Object { $_.path -match '^task\d+\.md$' }
         foreach ($tf in $taskFiles) {
             $taskMap[$tf.path] = @{
-                sha    = $tf.sha
-                path   = $tf.path
-                url    = $tf.url
+                path = $tf.path
             }
         }
     }
@@ -113,8 +120,8 @@ $students | ForEach-Object {
     if ($taskMap.Count -eq 0) { return }
 
     $row = [PSCustomObject]@{
-        Repo       = $studentName
-        TaskFiles  = $taskMap
+        Repo      = $studentName
+        TaskFiles = $taskMap
     }
     $studentData += $row
 
@@ -186,9 +193,9 @@ foreach ($entry in $studentData) {
 
     foreach ($tf in $sortedTaskFiles) {
         if ($entry.TaskFiles.ContainsKey($tf)) {
-            # Добавляем ссылку на raw-файл
-            $rawUrl = "$($entry.TaskFiles[$tf].url)/raw"
-            $html += "<td class='present'><a href='$rawUrl' target='_blank'>$tf</a></td>"
+            # Собираем raw URL
+            $repoName = $entry.Repo
+            $html += "<td class='present'><a href='$teacherRepo/$repoName/blob/master/$tf' target='_blank'>$tf</a></td>"
         }
         else {
             $html += "<td class='missing'>--</td>"
