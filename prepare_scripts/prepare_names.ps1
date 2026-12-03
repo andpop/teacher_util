@@ -2,7 +2,6 @@
 
 $scriptDir = $PSScriptRoot
 $studentsFile = Join-Path $scriptDir "students.txt"
-$outputFile = Join-Path $scriptDir "names_with_prefix.txt"
 
 # Проверка наличия students.txt
 if (-not (Test-Path $studentsFile)) {
@@ -79,6 +78,9 @@ do {
     $prefix = $input.Trim()
 } while (-not $prefix)
 
+# Динамический выходной файл
+$outputFile = Join-Path $scriptDir "${prefix}_names.txt"
+
 Write-Host ""
 Write-Host "Reading students from: $studentsFile" -ForegroundColor yellow
 
@@ -125,7 +127,7 @@ if ($outputLines.Count -eq 0) {
 # Запись в файл
 $outputLines | Out-File -FilePath $outputFile -Encoding utf8
 Write-Host "========================================================" -ForegroundColor green
-Write-Host " Generated names_with_prefix.txt" -ForegroundColor green
+Write-Host " Generated ${prefix}_names.txt" -ForegroundColor green
 Write-Host " Students: $($outputLines.Count)" -ForegroundColor green
 Write-Host " File: $outputFile" -ForegroundColor green
 Write-Host "========================================================" -ForegroundColor green
