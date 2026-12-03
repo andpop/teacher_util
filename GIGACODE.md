@@ -4,6 +4,8 @@
 
 В данной директории находится набор **PowerShell-скриптов** (`.ps1`), используемых преподавателем для **автоматической проверки лабораторных работ студентов**. Основной сценарий — оценка работ по курсу **Базы данных** (лабораторные хранятся в `/home/andrey/labs/DB`).
 
+Все скрипты, кроме основного запускного `main.ps1`, находятся в папке `scripts/`. HTML-отчёты сохраняются в папку `reports/`.
+
 Скрипты загружают open pull request'ы из репозиториев студентов на GitHub, объединяют (merge) ветку студента с рабочей копией преподавателя, запускают скрипт проверки конкретного задания и при необходимости отправляют результат обратно.
 
 ---
@@ -13,11 +15,11 @@
 | Файл | Назначение |
 |---|---|
 | `main.ps1` | **Точка входа.** Центральный запуск — предлагает выбрать действие (проверка/статистика) и каталог студентов. Исполняемый на Linux (`chmod +x`). |
-| `check_prs.ps1` | **Запуск проверки.** Перебирает каталоги студентов, загружает PR через GitHub API и запускает пайплайн проверки. Принимает параметр `-$studentDirsPath`. |
-| `pr_stat.ps1` | **Статистика PR.** Отображает таблицу всех PR студентов, разделённых на активные (open) и заархивированные (merged). Показывает номер PR, дату, имя ветки и заголовок. Принимает параметр `-$studentDirsPath`. |
-| `repo_stat.ps1` | **Статистика заданий.** Сканирует репозитории студентов (ветка `main`) на наличие файлов `task*.md` через GitHub API и генерирует HTML-таблицу с указанием, у каких студентов какие файлы заданий есть. Принимает параметр `-$studentDirsPath`. |
-| `pull_requests.ps1` | Определяет функции `Check-PullRequest` и `Check-Student`. Загружает PR с `api.github.com`, объединяет (merge) ветку студента, запускает соответствующий `check_<Task>.ps1` и предлагает подтвердить отправку результата. |
-| `checks_for_task.ps1` | Общие вспомогательные функции: `Write-DelimiterString`, `Check-Path` (проверка наличия файла, опциональный вывод содержимого), `Check-Command` (запуск CLI-команды с отчётом об успехе/ошибке). |
+| `scripts/check_prs.ps1` | **Запуск проверки.** Перебирает каталоги студентов, загружает PR через GitHub API и запускает пайплайн проверки. Принимает параметр `-$studentDirsPath`. |
+| `scripts/pr_stat.ps1` | **Статистика PR.** Отображает таблицу всех PR студентов, разделённых на активные (open) и заархивированные (merged). Показывает номер PR, дату, имя ветки и заголовок. Принимает параметр `-$studentDirsPath`. |
+| `scripts/repo_stat.ps1` | **Статистика заданий.** Сканирует репозитории студентов (ветка `main`) на наличие файлов `task*.md` через GitHub API и генерирует HTML-таблицу с указанием, у каких студентов какие файлы заданий есть. Принимает параметр `-$studentDirsPath`. |
+| `scripts/pull_requests.ps1` | Определяет функции `Check-PullRequest` и `Check-Student`. Загружает PR с `api.github.com`, объединяет (merge) ветку студента, запускает соответствующий `check_<Task>.ps1` и предлагает подтвердить отправку результата. |
+| `scripts/checks_for_task.ps1` | Общие вспомогательные функции: `Write-DelimiterString`, `Check-Path` (проверка наличия файла, опциональный вывод содержимого), `Check-Command` (запуск CLI-команды с отчётом об успехе/ошибке). |
 | `check_Task01.ps1` … `check_Task08.ps1` | Скрипты проверки по заданиям. Каждый принимает параметры `$studentDir` и `$task` и проверяет наличие необходимых файлов сдачи (например, `genres.txt`, `movies.csv`, `ratings.csv`, `README.md`, `sqlite.txt` и т.д.). |
 | `config.json` | Файл конфигурации с `baseStudentDir` и `teacherRepo`. |
 | `token.txt` | Токен GitHub API (исключён из `.gitignore`; используется для аутентифицированных вызовов API). |
@@ -28,19 +30,37 @@
 ## Архитектура
 
 ```
-main.ps1 (точка входа)
+main.ps1 (точка входа, корень)
     │
-    ├─► check_prs.ps1  → pull_requests.ps1 → Check-Student → Check-PullRequest
+    ├─► scripts/check_prs.ps1  → scripts/pull_requests.ps1 → Check-Student → Check-PullRequest
     │                              │                   → Check-PullRequest
     │                                 │                       │
     │                                 │                       └─► git fetch + merge
     │                                 │                       └─► check_<Task>.ps1
     │                                 │                       └─► prompt → git push
     │                                 │
-    │                                 └─► checks_for_task.ps1  → Check-Path, Check-Command
+    │                                 └─► scripts/checks_for_task.ps1  → Check-Path, Check-Command
     │
-    └─► pr_stat.ps1  → Генерирует HTML-отчёт + выводит статистику PR по студентам
-    └─► repo_stat.ps1 → Генерирует HTML-отчёт + выводит статистику файлов заданий по студентам
+    └─► scripts/pr_stat.ps1  → Генерирует отчёт в reports/pr_report.html
+    └─► scripts/repo_stat.ps1 → Генерирует отчёт в reports/repo_task_report.html
+```
+
+Структура директории:
+```
+teacher_util/
+├── main.ps1              # Точка входа
+├── scripts/              # Все скрипты
+│   ├── check_prs.ps1
+│   ├── pr_stat.ps1
+│   ├── repo_stat.ps1
+│   ├── pull_requests.ps1
+│   └── checks_for_task.ps1
+├── reports/              # HTML-отчёты
+│   ├── pr_report.html
+│   └── repo_task_report.html
+├── config.json           # Конфигурация
+├── token.txt             # Токен GitHub API
+└── .gitignore
 ```
 
 ---
@@ -68,7 +88,7 @@ pwsh ./main.ps1
 ### Запуск проверки напрямую
 
 ```powershell
-pwsh ./check_prs.ps1 -studentDirsPath "/home/andrey/labs"
+pwsh ./scripts/check_prs.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 Выполняет:
@@ -81,7 +101,7 @@ pwsh ./check_prs.ps1 -studentDirsPath "/home/andrey/labs"
 ### Запуск статистики PR
 
 ```powershell
-pwsh ./pr_stat.ps1 -studentDirsPath "/home/andrey/labs"
+pwsh ./scripts/pr_stat.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 Выводит статистику по студентам, разделённую на две секции:
@@ -89,16 +109,16 @@ pwsh ./pr_stat.ps1 -studentDirsPath "/home/andrey/labs"
 - **[Archived]** — объединённые PR (серый)
 
 Для каждого PR: `#номер`, `дата`, `ветка`, `заголовок`.
-Также генерирует HTML-отчёт (`pr_report.html`) и открывает его в браузере.
+Также генерирует HTML-отчёт (`reports/pr_report.html`) и открывает его в браузере.
 
 ### Запуск статистики заданий
 
 ```powershell
-pwsh ./repo_stat.ps1 -studentDirsPath "/home/andrey/labs"
+pwsh ./scripts/repo_stat.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
 Сканирует репозитории студентов (ветка `main`) через GitHub API на наличие файлов `task*.md`.
-Генерирует HTML-отчёт (`repo_task_report.html`) с таблицей, показывающей, у каких студентов какие файлы заданий есть.
+Генерирует HTML-отчёт (`reports/repo_task_report.html`) с таблицей, показывающей, у каких студентов какие файлы заданий есть.
 
 ### Проверка одного задания
 
