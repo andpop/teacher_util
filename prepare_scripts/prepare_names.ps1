@@ -11,8 +11,8 @@ if (-not (Test-Path $studentsFile)) {
     exit 1
 }
 
-# Таблица транслитерации кириллицы (только прописные — вывод всё равно в верхнем регистре)
-$translitMap = @{
+# Таблица транслитерации кириллицы (отдельно для прописных и строчных)
+$translitUpperMap = @{
     'А' = 'A'; 'Б' = 'B'; 'В' = 'V'; 'Г' = 'G'; 'Д' = 'D';
     'Е' = 'E'; 'Ё' = 'YO'; 'Ж' = 'ZH'; 'З' = 'Z'; 'И' = 'I';
     'Й' = 'Y'; 'К' = 'K'; 'Л' = 'L'; 'М' = 'M'; 'Н' = 'N';
@@ -21,17 +21,39 @@ $translitMap = @{
     'Ш' = 'SH'; 'Щ' = 'SHCH'; 'Ъ' = ''; 'Ы' = 'Y'; 'Ь' = '';
     'Э' = 'E'; 'Ю' = 'YU'; 'Я' = 'YA';
 }
+$translitLowerMap = @{
+    'а' = 'a'; 'б' = 'b'; 'в' = 'v'; 'г' = 'g'; 'д' = 'd';
+    'е' = 'e'; 'ё' = 'yo'; 'ж' = 'zh'; 'з' = 'z'; 'и' = 'i';
+    'й' = 'y'; 'к' = 'k'; 'л' = 'l'; 'м' = 'm'; 'н' = 'n';
+    'о' = 'o'; 'п' = 'p'; 'р' = 'r'; 'с' = 's'; 'т' = 't';
+    'у' = 'u'; 'ф' = 'f'; 'х' = 'kh'; 'ц' = 'ts'; 'ч' = 'ch';
+    'ш' = 'sh'; 'щ' = 'shch'; 'ъ' = ''; 'ы' = 'y'; 'ь' = '';
+    'э' = 'e'; 'ю' = 'yu'; 'я' = 'ya';
+}
 
 function ConvertTo-Translit {
     param([string]$text)
     $result = @()
     foreach ($char in $text.ToCharArray()) {
-        $upperChar = $char.ToUpper()
-        if ($translitMap.ContainsKey($upperChar)) {
-            $result += $translitMap[$upperChar]
+        $charStr = $char.ToString()
+        # Прописная буква начинается с заглавной (проверяем по диапазону)
+        if ($charStr -cmatch '^[А-ЯЁ]$') {
+            # Прописная буква
+            if ($translitUpperMap.ContainsKey($charStr)) {
+                $result += $translitUpperMap[$charStr]
+            }
+            else {
+                $result += $charStr
+            }
         }
         else {
-            $result += $upperChar
+            # Строчная буква
+            if ($translitLowerMap.ContainsKey($charStr)) {
+                $result += $translitLowerMap[$charStr]
+            }
+            else {
+                $result += $charStr
+            }
         }
     }
     return [string]::Join('', $result)
