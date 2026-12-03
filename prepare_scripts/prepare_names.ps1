@@ -11,7 +11,7 @@ if (-not (Test-Path $studentsFile)) {
     exit 1
 }
 
-# Таблица транслитерации
+# Таблица транслитерации кириллицы (только прописные — вывод всё равно в верхнем регистре)
 $translitMap = @{
     'А' = 'A'; 'Б' = 'B'; 'В' = 'V'; 'Г' = 'G'; 'Д' = 'D';
     'Е' = 'E'; 'Ё' = 'YO'; 'Ж' = 'ZH'; 'З' = 'Z'; 'И' = 'I';
@@ -20,24 +20,18 @@ $translitMap = @{
     'У' = 'U'; 'Ф' = 'F'; 'Х' = 'KH'; 'Ц' = 'TS'; 'Ч' = 'CH';
     'Ш' = 'SH'; 'Щ' = 'SHCH'; 'Ъ' = ''; 'Ы' = 'Y'; 'Ь' = '';
     'Э' = 'E'; 'Ю' = 'YU'; 'Я' = 'YA';
-    'а' = 'a'; 'б' = 'b'; 'в' = 'v'; 'г' = 'g'; 'д' = 'd';
-    'е' = 'e'; 'ё' = 'yo'; 'ж' = 'zh'; 'з' = 'z'; 'и' = 'i';
-    'й' = 'y'; 'к' = 'k'; 'л' = 'l'; 'м' = 'm'; 'н' = 'n';
-    'о' = 'o'; 'п' = 'p'; 'р' = 'r'; 'с' = 's'; 'т' = 't';
-    'у' = 'u'; 'ф' = 'f'; 'х' = 'kh'; 'ц' = 'ts'; 'ч' = 'ch';
-    'ш' = 'sh'; 'щ' = 'shch'; 'ъ' = ''; 'ы' = 'y'; 'ь' = '';
-    'э' = 'e'; 'ю' = 'yu'; 'я' = 'ya';
 }
 
 function ConvertTo-Translit {
     param([string]$text)
     $result = @()
     foreach ($char in $text.ToCharArray()) {
-        if ($translitMap.ContainsKey($char.ToString())) {
-            $result += $translitMap[$char.ToString()]
+        $upperChar = $char.ToUpper()
+        if ($translitMap.ContainsKey($upperChar)) {
+            $result += $translitMap[$upperChar]
         }
         else {
-            $result += $char.ToString()
+            $result += $upperChar
         }
     }
     return [string]::Join('', $result)
@@ -95,10 +89,6 @@ foreach ($student in $students) {
     # Транслитерация
     $lastNameTranslit = ConvertTo-Translit $lastName
     $initialsTranslit = ConvertTo-Translit $initials
-    
-    # Имена делаем заглавными
-    $lastNameTranslit = $lastNameTranslit.ToUpper()
-    $initialsTranslit = $initialsTranslit.ToUpper()
     
     # Формируем полное имя
     $fullName = "${prefix}_${lastNameTranslit}_${initialsTranslit}"
