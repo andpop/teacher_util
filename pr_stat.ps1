@@ -194,7 +194,11 @@ $html += @"
 </html>
 "@
 
-$htmlPath = Join-Path $PSScriptRoot "pr_report.html"
+$htmlPath = Join-Path $PSScriptRoot "reports"
+if (-not (Test-Path $htmlPath)) {
+    New-Item -ItemType Directory -Path $htmlPath | Out-Null
+}
+$htmlPath = Join-Path $htmlPath "pr_report.html"
 [System.IO.File]::WriteAllText($htmlPath, $html, [System.Text.Encoding]::UTF8)
 
 Write-Host " Done. Report saved to: $htmlPath" -ForegroundColor green
