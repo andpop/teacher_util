@@ -14,7 +14,7 @@ if (-not (Test-Path $studentDirsPath)) {
 }
 
 # Загружаем конфигурацию
-$configPath = Join-Path $PSScriptRoot "config.json"
+$configPath = Join-Path (Split-Path $PSScriptRoot -Parent) "config.json"
 if (-not (Test-Path $configPath)) {
     Write-Host "Config file not found: $configPath" -ForegroundColor red
     exit 1
