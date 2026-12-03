@@ -39,15 +39,10 @@ Write-Host ""
 
 . ./pull_requests.ps1
 
-$logPath = Join-Path $PSScriptRoot "log.txt"
-if (Test-Path $logPath) { Remove-Item $logPath }
-Start-Transcript -Path $logPath -UseMinimalHeader
-
 $checksDir = Join-Path $studentDirsPath "Checks"
 if (-not (Test-Path $checksDir)) {
     Write-Host ""
     Write-Host "ERROR: Checks directory not found: $checksDir" -ForegroundColor red
-    Stop-Transcript
     exit 1
 }
 
@@ -58,14 +53,9 @@ foreach ($student in $students) {
     Check-Student -studentName $student.Name
 }
 
-Stop-Transcript
-
 if ($script:CheckAborted) {
     Write-Host ""
     Write-Host "Check stopped early." -ForegroundColor yellow
 }
-else {
-    Write-Host ""
-    Write-Host "Transcript saved to: $logPath" -ForegroundColor darkGray
-}
+
 Write-Host "========================================================" -ForegroundColor cyan
