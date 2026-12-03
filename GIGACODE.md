@@ -1,35 +1,35 @@
 # Teacher Utility — GIGACODE Context
 
-## Directory Overview
+## Обзор директории
 
-This directory contains a set of **PowerShell scripts** (`.ps1`) used by an instructor to **automate checking of student lab submissions**. The primary use case is evaluating student work for a **Database course** (labs stored at `/home/andrey/labs/DB`).
+В данной директории находится набор **PowerShell-скриптов** (`.ps1`), используемых преподавателем для **автоматической проверки лабораторных работ студентов**. Основной сценарий — оценка работ по курсу **Базы данных** (лабораторные хранятся в `/home/andrey/labs/DB`).
 
-The tooling fetches open pull requests from each student's GitHub repository, merges the task branch into the teacher's working copy, runs a task-specific check script, and optionally pushes the result back.
+Скрипты загружают open pull request'ы из репозиториев студентов на GitHub, объединяют (merge) ветку студента с рабочей копией преподавателя, запускают скрипт проверки конкретного задания и при необходимости отправляют результат обратно.
 
 ---
 
-## Key Files
+## Ключевые файлы
 
-| File | Purpose |
+| Файл | Назначение |
 |---|---|
-| `main.ps1` | **Entry point.** Central launcher — prompts for action (check/statistics) and student directory. Executable on Linux (`chmod +x`). |
-| `check_prs.ps1` | **Check runner.** Iterates over all student directories, fetches their PRs via the GitHub API, and launches the review pipeline. Accepts `-$studentDirsPath` parameter. |
-| `pr_stat.ps1` | **Statistics utility.** Displays a table of all student PRs grouped by student, with active (open) and archived (merged) sections. Shows PR number, date, branch name, and title. Accepts `-$studentDirsPath` parameter. |
-| `repo_stat.ps1` | **Repository tasks statistics.** Scans student repositories (branch `main`) for `task*.md` files via GitHub API and generates an HTML table showing which students have which task files. Accepts `-$studentDirsPath` parameter. |
-| `pull_requests.ps1` | Defines `Check-PullRequest` and `Check-Student`. Fetches PRs from `api.github.com`, merges the student branch, invokes the matching `check_<Task>.ps1`, and prompts for approval to push results. |
-| `checks_for_task.ps1` | Shared helper functions: `Write-DelimiterString`, `Check-Path` (verifies file existence, optionally prints content), `Check-Command` (runs a CLI command and reports success/failure). |
-| `check_Task01.ps1` … `check_Task08.ps1` | Per-task check scripts. Each expects a `$studentDir` and `$task` parameter and validates that the required submission files exist (e.g. `genres.txt`, `movies.csv`, `ratings.csv`, `README.md`, `sqlite.txt`, etc.). |
-| `config.json` | Configuration file with `baseStudentDir` and `teacherRepo`. |
-| `token.txt` | GitHub API token (listed in `.gitignore`; used for authenticated API calls). |
-| `log.txt` | Transcript log produced by `Start-Transcript` during `run_check.ps1` execution. |
-| `.gitignore` | Ignores `token.txt` to prevent accidental credential leakage. |
+| `main.ps1` | **Точка входа.** Центральный запуск — предлагает выбрать действие (проверка/статистика) и каталог студентов. Исполняемый на Linux (`chmod +x`). |
+| `check_prs.ps1` | **Запуск проверки.** Перебирает каталоги студентов, загружает PR через GitHub API и запускает пайплайн проверки. Принимает параметр `-$studentDirsPath`. |
+| `pr_stat.ps1` | **Статистика PR.** Отображает таблицу всех PR студентов, разделённых на активные (open) и заархивированные (merged). Показывает номер PR, дату, имя ветки и заголовок. Принимает параметр `-$studentDirsPath`. |
+| `repo_stat.ps1` | **Статистика заданий.** Сканирует репозитории студентов (ветка `main`) на наличие файлов `task*.md` через GitHub API и генерирует HTML-таблицу с указанием, у каких студентов какие файлы заданий есть. Принимает параметр `-$studentDirsPath`. |
+| `pull_requests.ps1` | Определяет функции `Check-PullRequest` и `Check-Student`. Загружает PR с `api.github.com`, объединяет (merge) ветку студента, запускает соответствующий `check_<Task>.ps1` и предлагает подтвердить отправку результата. |
+| `checks_for_task.ps1` | Общие вспомогательные функции: `Write-DelimiterString`, `Check-Path` (проверка наличия файла, опциональный вывод содержимого), `Check-Command` (запуск CLI-команды с отчётом об успехе/ошибке). |
+| `check_Task01.ps1` … `check_Task08.ps1` | Скрипты проверки по заданиям. Каждый принимает параметры `$studentDir` и `$task` и проверяет наличие необходимых файлов сдачи (например, `genres.txt`, `movies.csv`, `ratings.csv`, `README.md`, `sqlite.txt` и т.д.). |
+| `config.json` | Файл конфигурации с `baseStudentDir` и `teacherRepo`. |
+| `token.txt` | Токен GitHub API (исключён из `.gitignore`; используется для аутентифицированных вызовов API). |
+| `log.txt` | Лог транскрипта, создаваемый `Start-Transcript` при выполнении `check_prs.ps1`. |
+| `.gitignore` | Игнорирует `token.txt` для предотвращения случайной утечки учётных данных. |
 
 ---
 
-## Architecture
+## Архитектура
 
 ```
-main.ps1 (entry point)
+main.ps1 (точка входа)
     │
     ├─► check_prs.ps1  → pull_requests.ps1 → Check-Student → Check-PullRequest
     │                              │                   → Check-PullRequest
@@ -40,95 +40,95 @@ main.ps1 (entry point)
     │                                 │
     │                                 └─► checks_for_task.ps1  → Check-Path, Check-Command
     │
-    └─► pr_stat.ps1  → Generates HTML report + prints per-student PR statistics
-    └─► repo_stat.ps1 → Generates HTML report + prints per-student task file stats
+    └─► pr_stat.ps1  → Генерирует HTML-отчёт + выводит статистику PR по студентам
+    └─► repo_stat.ps1 → Генерирует HTML-отчёт + выводит статистику файлов заданий по студентам
 ```
 
 ---
 
-## How to Use
+## Как использовать
 
-### Prerequisites
+### Требования
 
-- **PowerShell 7+** (`pwsh`) — works on Linux and Windows.
-- A valid GitHub personal access access token saved to `token.txt`.
-- Student lab directories present at the path configured in `config.json` (`baseStudentDir`).
-- Git remotes configured per student (a `teacher` remote pointing to the instructor's repo).
+- **PowerShell 7+** (`pwsh`) — работает на Linux и Windows.
+- Валидный GitHub Personal Access Token, сохранённый в `token.txt`.
+- Каталоги лабораторных студентов, расположенные по пути, указанному в `config.json` (`baseStudentDir`).
+- Git remotes настроены для каждого студента (remotе `teacher` указывает на репозиторий преподавателя).
 
-### Main Launcher (Recommended)
+### Главный запуск (рекомендуется)
 
 ```powershell
 pwsh ./main.ps1
 ```
 
-Interactive menu:
-1. Choose action: **"Check assignments"**, **"View PR statistics"**, **"View task statistics"**, or **"Quit"**
-2. Choose student directory from `baseStudentDir`
-3. After completing an action, returns to the main menu for another selection
+Интерактивное меню:
+1. Выберите действие: **"Проверить задания"**, **"Посмотреть статистику PR"**, **"Посмотреть статистику заданий"** или **"Выход"**
+2. Выберите каталог студентов из `baseStudentDir`
+3. После завершения действия возвращается в главное меню для выбора следующего действия
 
-### Running Checks Directly
+### Запуск проверки напрямую
 
 ```powershell
 pwsh ./check_prs.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
-This will:
-1. Read the GitHub token from `token.txt`.
-2. Iterate through each student directory.
-3. Fetch open PRs from `${teacherRepo}/${studentName}/pulls`.
-4. For each PR: merge the student branch, run `check_<Task>.ps1`, and prompt whether to push results.
-5. Save all output to `log.txt`.
+Выполняет:
+1. Загружает GitHub токен из `token.txt`.
+2. Перебирает каждый каталог студентов.
+3. Загружает открытые PR из `${teacherRepo}/${studentName}/pulls`.
+4. Для каждого PR: объединяет (merge) ветку студента, запускает `check_<Task>.ps1`, предлагает отправить результат.
+5. Сохраняет весь вывод в `log.txt`.
 
-### Running PR Statistics
+### Запуск статистики PR
 
 ```powershell
 pwsh ./pr_stat.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
-Outputs per-student statistics grouped into two sections:
-- **[Active]** — open PRs (green)
-- **[Archived]** — merged PRs (gray)
+Выводит статистику по студентам, разделённую на две секции:
+- **[Active]** — открытые PR (зелёный)
+- **[Archived]** — объединённые PR (серый)
 
-For each PR: `#number`, `date`, `branch`, `title`.
-Also generates an HTML report (`pr_report.html`) and opens it in the browser.
+Для каждого PR: `#номер`, `дата`, `ветка`, `заголовок`.
+Также генерирует HTML-отчёт (`pr_report.html`) и открывает его в браузере.
 
-### Running Task Statistics
+### Запуск статистики заданий
 
 ```powershell
 pwsh ./repo_stat.ps1 -studentDirsPath "/home/andrey/labs"
 ```
 
-Scans each student's repository (branch `main`) for `task*.md` files via GitHub API.
-Generates an HTML report (`repo_task_report.html`) with a table showing which students have which task files.
+Сканирует репозитории студентов (ветка `main`) через GitHub API на наличие файлов `task*.md`.
+Генерирует HTML-отчёт (`repo_task_report.html`) с таблицей, показывающей, у каких студентов какие файлы заданий есть.
 
-### Running Checks for a Single Task
+### Проверка одного задания
 
 ```powershell
 pwsh ./check_Task01.ps1 -studentDir "/path/to/student" -task "Task01"
 ```
 
-This validates that the student's submission folder contains all required files.
+Проверяет наличие необходимых файлов сдачи в каталоге студента.
 
-### PR Evaluation Menu
+### Меню оценки PR
 
-After checking each student PR, the teacher sees an interactive menu:
+После проверки каждого PR студента преподаватель видит интерактивное меню:
 
-| # | Action | Description |
+| # | Действие | Описание |
 |---|---|---|
-| 1 | **Push without comments** | Runs `git push teacher master` and proceeds to next PR |
-| 2 | **Skip without comments** | Skips the PR, proceeds to next |
-| 3 | **Add brief comment** | Prompts for comment → posts via GitHub Issues API → shows menu again |
-| 4 | **Add comment on GitHub** | Opens PR page in browser (`xdg-open`) → shows menu again |
-| 5 | **Open terminal at student dir** | Opens a terminal window (gnome-terminal → konsole → xterm) in the student's directory |
-| 6 | **Quit check** | Aborts the entire check, returns to the main menu |
+| 1 | **Push without comments** | Выполняет `git push teacher master` и переходит к следующему PR |
+| 2 | **Skip without comments** | Пропускает PR, переходит к следующему |
+| 3 | **Add brief comment** | Запрашивает комментарий → отправляет через GitHub Issues API → показывает меню снова |
+| 4 | **Add comment on GitHub** | Открывает страницу PR в браузере (`xdg-open`) → показывает меню снова |
+| 5 | **Open terminal at student dir** | Открывает окно терминала (gnome-terminal → konsole → xterm) в директории студента |
+| 6 | **Quit check** | Прерывает всю проверку, возвращается в главное меню |
 
-Items 3–5 show the menu again after execution.
+Пункты 3–5 показывают меню снова после выполнения.
 
 ---
 
-## Submission Requirements (per task check)
+## Требования к сдаче (по проверке заданий)
 
-Each `check_TaskXX.ps1` validates the following files in the student's task directory:
+Каждый `check_TaskXX.ps1` проверяет наличие следующих файлов в каталоге задания студента:
 
 - `genres.txt`
 - `movies.csv`
@@ -136,35 +136,35 @@ Each `check_TaskXX.ps1` validates the following files in the student's task dire
 - `ratings.csv`
 - `tags.csv`
 - `users.txt`
-- `ratings_count.txt` (content displayed)
-- `README.md` (content displayed)
-- `sqlite.txt` (content displayed)
+- `ratings_count.txt` (содержимое выводится)
+- `README.md` (содержимое выводится)
+- `sqlite.txt` (содержимое выводится)
 
 ---
 
-## Configuration
+## Конфигурация
 
-| Variable | Location | Default | Description |
+| Переменная | Расположение | Значение по умолчанию | Описание |
 |---|---|---|---|
-| `$baseStudentDir` | `config.json` | `/home/andrey/labs` | Root directory containing student folders |
-| `$teacherRepo` | `config.json` | `https://api.github.com/repos/andpop-mrsu` | Base GitHub API URL |
-| Token | `token.txt` | — | GitHub PAT for authenticated API access |
+| `$baseStudentDir` | `config.json` | `/home/andrey/labs` | Корневой каталог, содержащий папки студентов |
+| `$teacherRepo` | `config.json` | `https://api.github.com/repos/andpop-mrsu` | Базовый URL GitHub API |
+| Токен | `token.txt` | — | GitHub PAT для аутентифицированного доступа к API |
 
 ---
 
-## Development Conventions
+## Соглашения разработки
 
-- **Language:** PowerShell (`.ps1`), compatible with PowerShell 7+ (`pwsh`).
-- **Linux executable:** `main.ps1` has the executable bit set (`chmod +x`), can be invoked as `./main.ps1`.
-- **Structure:** Functions are defined in module-style files and dot-sourced (`.`) by scripts that need them.
-- **Error handling:** Minimal — uses `$?` and `-not ?` patterns for status checks.
-- **Output:** Color-coded (`Write-Host` with `-ForegroundColor`) for visual distinction between success (green), errors (red), and informational messages (blue/cyan/yellow).
-- **Logging:** `Start-Transcript` / `Stop-Transcript` in `check_prs.ps1` captures all output to `log.txt`.
+- **Язык:** PowerShell (`.ps1`), совместим с PowerShell 7+ (`pwsh`).
+- **Исполняемый на Linux:** `main.ps1` имеет установленный бит выполнения (`chmod +x`), может запускаться как `./main.ps1`.
+- **Структура:** Функции определены в файлах модульного стиля и импортируются (`.`) скриптами, которым они нужны.
+- **Обработка ошибок:** Минимальная — используются паттерны `$?` и `-not ?`.
+- **Вывод:** Цветовая кодировка (`Write-Host` с `-ForegroundColor`) для визуального различения успеха (зелёный), ошибок (красный) и информационных сообщений (голубой/жёлтый).
+- **Логирование:** `Start-Transcript` / `Stop-Transcript` в `check_prs.ps1` сохраняет весь вывод в `log.txt`.
 
 ---
 
-## Notes
+## Примечания
 
-- This is a **teacher-side evaluation tool**, not a student-facing application.
-- GitHub API calls use the older `Token` auth header format (`$headers.Add("Authorization", "Token $token")`). Consider migrating to `Bearer` if the token type changes.
-- The merge strategy in `Check-PullRequest` uses a fixed merge message: `"Merge $task from student"`.
+- Это **инструмент оценки на стороне преподавателя**, а не приложение для студентов.
+- Вызовы GitHub API используют старый формат аутентификации заголовком `Token` (`$headers.Add("Authorization", "Token $token")`). При смене типа токена рассмотрите переход на `Bearer`.
+- Стратегия объединения в `Check-PullRequest` использует фиксированное сообщение merge: `"Merge $task from student"`.
