@@ -68,15 +68,9 @@ $students | ForEach-Object {
     $closedPRs = $pullRequests | Where-Object { $_.state -eq "closed" -and $_.merged_at -eq $null }
 
     if ($activePRs.count -gt 0 -or $mergedPRs.count -gt 0 -or $closedPRs.count -gt 0) {
-        Write-Host "--------------------------------------------------------" -ForegroundColor yellow
-        Write-Host " Student: $studentName" -ForegroundColor yellow
-        Write-Host "--------------------------------------------------------" -ForegroundColor yellow
-
         $allPRNumbers += $activePRs | ForEach-Object { $_.number }
         $allPRNumbers += $mergedPRs | ForEach-Object { $_.number }
         $allPRNumbers += $closedPRs | ForEach-Object { $_.number }
-
-        $sortedPRNumbers = $allPRNumbers | Sort-Object -Unique
 
         $row = [PSCustomObject]@{
             Repo      = $studentName
@@ -87,36 +81,8 @@ $students | ForEach-Object {
         }
         $studentData += $row
 
-        Write-Host "  PRs: $($sortedPRNumbers -join ', ')" -ForegroundColor darkCyan
-
-        if ($activePRs.count -gt 0) {
-            Write-Host ""
-            Write-Host "  [Active - $($( $activePRs ).count)] Open PRs" -ForegroundColor green
-            Write-Host "  $('-' * 55)"
-            foreach ($pr in $activePRs) {
-                Write-Host "  #$($pr.number)  $($pr.created_at.ToString('dd.MM.yyyy'))  branch: $($pr.head.ref)  title: $($pr.title)" -ForegroundColor white
-            }
-        }
-
-        if ($mergedPRs.count -gt 0) {
-            Write-Host ""
-            Write-Host "  [Merged - $($( $mergedPRs ).count)] Merged PRs" -ForegroundColor blue
-            Write-Host "  $('-' * 55)"
-            foreach ($pr in $mergedPRs) {
-                Write-Host "  #$($pr.number)  $($pr.created_at.ToString('dd.MM.yyyy'))  branch: $($pr.head.ref)  title: $($pr.title)" -ForegroundColor darkGray
-            }
-        }
-
-        if ($closedPRs.count -gt 0) {
-            Write-Host ""
-            Write-Host "  [Closed - $($( $closedPRs ).count)] Closed PRs" -ForegroundColor red
-            Write-Host "  $('-' * 55)"
-            foreach ($pr in $closedPRs) {
-                Write-Host "  #$($pr.number)  $($pr.created_at.ToString('dd.MM.yyyy'))  branch: $($pr.head.ref)  title: $($pr.title)" -ForegroundColor darkRed
-            }
-        }
-
-        Write-Host ""
+        # Выводим только название репозитория
+        Write-Host $studentName -ForegroundColor cyan
     }
 }
 
