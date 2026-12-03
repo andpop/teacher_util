@@ -1,8 +1,0 @@
-**********************
-PowerShell transcript start
-Start time: 20261129195149
-**********************
-Transcript started, output file is /home/andrey/projects/teacher_util/log.txt
-304_DB_Ariskin_IV
-304_DB_Bajol_AA
-304_DB_Bashmakov_MI
