@@ -24,14 +24,16 @@ $config = Get-Content $configPath -Raw | ConvertFrom-Json
 $teacherRepo = $config.teacherRepo
 
 $headers = @{}
+$rootDir = Split-Path $PSScriptRoot -Parent
+$tokenPath = Join-Path $rootDir "token.txt"
 $token = ''
-if (Test-Path (Join-Path $PSScriptRoot "token.txt")) {
-    $token = (Get-Content (Join-Path $PSScriptRoot "token.txt") -Raw).Trim()
+if (Test-Path $tokenPath) {
+    $token = (Get-Content $tokenPath -Raw).Trim()
 }
 $headers.Add("Authorization", "Token $token")
 $headers.Add("Accept", "application/vnd.github.v3+json")
 
-if (-not (Test-Path (Join-Path $PSScriptRoot "token.txt"))) {
+if (-not (Test-Path $tokenPath)) {
     Write-Host "ERROR: token.txt not found. Please create a GitHub API token file." -ForegroundColor red
     exit 1
 }
@@ -183,7 +185,7 @@ $html += @"
 </html>
 "@
 
-$htmlPath = Join-Path $PSScriptRoot "reports"
+$htmlPath = Join-Path (Split-Path $PSScriptRoot -Parent) "reports"
 if (-not (Test-Path $htmlPath)) {
     New-Item -ItemType Directory -Path $htmlPath | Out-Null
 }

@@ -55,9 +55,9 @@ do {
     }
 
     $scriptMap = @{
-        1 = @{ script = "./check_prs.ps1";  label = "Check assignments" }
-        2 = @{ script = "./pr_stat.ps1";    label = "View PR statistics" }
-        3 = @{ script = "./repo_stat.ps1";  label = "View task statistics" }
+        1 = @{ script = "./scripts/check_prs.ps1";  label = "Check assignments" }
+        2 = @{ script = "./scripts/pr_stat.ps1";    label = "View PR statistics" }
+        3 = @{ script = "./scripts/repo_stat.ps1";  label = "View task statistics" }
     }
     $current = $scriptMap[$actionChoice]
     $scriptName = $current.script
