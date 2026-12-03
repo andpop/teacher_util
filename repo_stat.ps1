@@ -31,6 +31,11 @@ if (Test-Path (Join-Path $PSScriptRoot "token.txt")) {
 $headers.Add("Authorization", "Token $token")
 $headers.Add("Accept", "application/vnd.github.v3+json")
 
+if (-not (Test-Path (Join-Path $PSScriptRoot "token.txt"))) {
+    Write-Host "ERROR: token.txt not found. Please create a GitHub API token file." -ForegroundColor red
+    exit 1
+}
+
 Write-Host ""
 Write-Host "========================================================" -ForegroundColor cyan
 Write-Host "          Repository Tasks Statistics" -ForegroundColor cyan
