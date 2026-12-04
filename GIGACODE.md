@@ -15,6 +15,7 @@
 | Файл | Назначение |
 |---|---|
 | `main.ps1` | **Точка входа.** Центральный запуск — предлагает выбрать действие (проверка/статистика) и каталог студентов. Исполняемый на Linux (`chmod +x`). |
+| `prepare_main.ps1` | **Главный запуск подготовки инфраструктуры.** Интерактивное меню для запуска скриптов из `prepare_scripts/`. Исполняемый на Linux (`chmod +x`). |
 | `scripts/check_prs.ps1` | **Запуск проверки.** Перебирает каталоги студентов, загружает PR через GitHub API и запускает пайплайн проверки. Принимает параметр `-$studentDirsPath`. |
 | `scripts/pr_stat.ps1` | **Статистика PR.** Отображает таблицу всех PR студентов, разделённых на активные (open) и заархивированные (merged). Показывает номер PR, дату, имя ветки и заголовок. Принимает параметр `-$studentDirsPath`. |
 | `scripts/repo_stat.ps1` | **Статистика заданий.** Сканирует репозитории студентов (ветка `main`) на наличие файлов `task*.md` через GitHub API и генерирует HTML-таблицу с указанием, у каких студентов какие файлы заданий есть. Принимает параметр `-$studentDirsPath`. |
@@ -103,6 +104,31 @@ pwsh ./prepare_scripts/make_folders.ps1 304_DB_names.txt /home/andrey/labs/DBTec
 
 ---
 
+## Главный запуск подготовки инфраструктуры
+
+```powershell
+pwsh ./prepare_main.ps1
+```
+
+Интерактивное меню:
+1. **"Prepare names file"** — запускает `prepare_scripts/prepare_names.ps1` для генерации списка имён студентов
+2. **"Create student directories"** — запускает `prepare_scripts/make_folders.ps1` для создания папок (запрашивает путь к файлу с именами и базовый каталог)
+3. **"Quit"** — выход
+
+Пример:
+```bash
+pwsh ./prepare_main.ps1
+
+Select action number (1-3) or 'q' to quit: 1
+> Enter repository prefix (e.g. 304_DB): 304_DB
+
+Select action number (1-3) or 'q' to quit: 2
+Enter names file path (e.g. 304_DB_names.txt): 304_DB_names.txt
+Enter base directory path (e.g. /home/andrey/labs/DBTech): /home/andrey/labs/DBTech
+```
+
+---
+
 ## Архитектура
 
 ```
@@ -124,7 +150,8 @@ main.ps1 (точка входа, корень)
 Структура директории:
 ```
 teacher_util/
-├── main.ps1              # Точка входа
+├── main.ps1              # Точка входа (проверка/статистика)
+├── prepare_main.ps1      # Точка входа (подготовка инфраструктуры)
 ├── scripts/              # Скрипты проверки и статистики
 │   ├── check_prs.ps1
 │   ├── pr_stat.ps1
