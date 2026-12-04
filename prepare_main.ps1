@@ -114,14 +114,27 @@ do {
 
         Write-Host "Selected: $($namesFiles[$selectedIndex].Name)" -ForegroundColor green
 
-        # Базовый каталог берём из config.json
-        Write-Host "Using base directory from config.json: $baseStudentDir" -ForegroundColor cyan
+        # Запрос каталога для изучаемой дисциплины
+        Write-Host ""
+        Write-Host -NoNewline "Enter discipline directory name (e.g. DBTech): " -ForegroundColor cyan
+        $disciplineDir = [Console]::ReadLine()
 
-        # Проверяем существование каталога
-        if (-not (Test-Path $baseStudentDir)) {
-            Write-Host "ERROR: Base directory not found: $baseStudentDir" -ForegroundColor red
+        if (-not $disciplineDir -or $disciplineDir.Trim() -eq "") {
+            Write-Host "Discipline directory cannot be empty." -ForegroundColor red
             continue
         }
+        $disciplineDir = $disciplineDir.Trim()
+
+        # Формируем полный путь: baseStudentDir + disciplineDir
+        $fullBaseDir = Join-Path $baseStudentDir $disciplineDir
+
+        # Проверяем существование каталога
+        if (-not (Test-Path $fullBaseDir)) {
+            Write-Host "ERROR: Base directory not found: $fullBaseDir" -ForegroundColor red
+            continue
+        }
+
+        Write-Host "Using base directory: $fullBaseDir" -ForegroundColor cyan
 
         Write-Host ""
         Write-Host "Running $label..." -ForegroundColor yellow
