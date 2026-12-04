@@ -141,10 +141,20 @@ do {
         # Формируем полный путь: baseStudentDir + disciplineDir
         $fullBaseDir = Join-Path $baseStudentDir $disciplineDir
 
-        # Проверяем существование каталога
+        # Создаём каталог, если он не существует
         if (-not (Test-Path $fullBaseDir)) {
-            Write-Host "ERROR: Base directory not found: $fullBaseDir" -ForegroundColor red
-            continue
+            try {
+                New-Item -ItemType Directory -Path $fullBaseDir -Force | Out-Null
+                Write-Host "Created directory: $fullBaseDir" -ForegroundColor green
+            }
+            catch {
+                Write-Host "ERROR: Failed to create directory: $fullBaseDir" -ForegroundColor red
+                Write-Host "  $($_.Exception.Message)" -ForegroundColor red
+                continue
+            }
+        }
+        else {
+            Write-Host "Directory already exists: $fullBaseDir" -ForegroundColor darkYellow
         }
 
         Write-Host "Using base directory: $fullBaseDir" -ForegroundColor cyan
