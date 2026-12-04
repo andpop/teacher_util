@@ -93,30 +93,35 @@ if ($students.Count -eq 0) {
 
 $outputLines = @()
 foreach ($student in $students) {
+    $studentOriginal = $student
     $student = $student.Trim()
-    
+
     # Пропускаем пустые строки и комментарии
     if ($student -eq "" -or $student.StartsWith('#')) {
         continue
     }
-    
+
     # Разделяем Фамилия_ИО
     if ($student -notmatch '^[А-ЯА-ЯЁёA-Za-z]+_[А-ЯА-ЯЁёA-Za-z]+$') {
-        Write-Host "WARNING: Skipping invalid format: $student (expected format: Фамилия_ИО)" -ForegroundColor darkYellow
+        Write-Host "  ${studentOriginal} => (skipped - invalid format)" -ForegroundColor darkYellow
+        Write-Host "WARNING: Skipping invalid format: ${studentOriginal} (expected format: Фамилия_ИО)" -ForegroundColor red
         continue
     }
-    
+
     $parts = $student.Split('_')
     $lastName = $parts[0]
     $initials = $parts[1]
-    
+
     # Транслитерация
     $lastNameTranslit = ConvertTo-Translit $lastName
     $initialsTranslit = ConvertTo-Translit $initials
-    
+
     # Формируем полное имя
     $fullName = "${prefix}_${lastNameTranslit}_${initialsTranslit}"
     $outputLines += $fullName
+
+    # Выводим конвертацию
+    Write-Host "  ${studentOriginal} => ${fullName}" -ForegroundColor darkGray
 }
 
 if ($outputLines.Count -eq 0) {
