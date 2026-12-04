@@ -140,7 +140,7 @@ do {
         Write-Host "Running $label..." -ForegroundColor yellow
         Write-Host ""
 
-        & $scriptName -namesFile $namesFile -baseDir $baseStudentDir
+        & $scriptName -namesFile $namesFile -baseDir $fullBaseDir
     }
     else {
         Write-Host ""
