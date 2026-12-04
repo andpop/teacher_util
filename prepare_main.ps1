@@ -66,21 +66,53 @@ do {
 
     # Специфичные запросы для каждого действия
     if ($actionChoice -eq 2) {
+        # Ищем файлы *_names.txt в папке prepare_scripts
+        $namesDir = Join-Path $PSScriptRoot "prepare_scripts"
+        $namesFiles = Get-ChildItem -Path $namesDir -Filter "*_names.txt"
+
+        if ($namesFiles.Count -eq 0) {
+            Write-Host ""
+            Write-Host "ERROR: No names files ( *_names.txt ) found in $namesDir" -ForegroundColor red
+            Write-Host "Run 'Prepare names file' first." -ForegroundColor yellow
+            continue
+        }
+
         Write-Host ""
-        Write-Host -NoNewline "Enter names file path (e.g. 304_DB_names.txt): " -ForegroundColor cyan
-        $namesFile = [Console]::ReadLine()
+        Write-Host "Available names files:" -ForegroundColor yellow
+        for ($i = 0; $i -lt $namesFiles.Count; $i++) {
+            Write-Host "  $($i + 1). $($namesFiles[$i].Name)" -ForegroundColor darkGray
+        }
+        Write-Host ""
 
-        if (-not $namesFile -or $namesFile.Trim() -eq "") {
-            Write-Host "Names file cannot be empty." -ForegroundColor red
+        $selectedIndex = $null
+        do {
+            $prompt = "Select names file number (1-$($namesFiles.Count)) or 'q' to quit: "
+            Write-Host $prompt -NoNewline -ForegroundColor cyan
+            $input = [Console]::ReadLine()
+
+            if ($null -ne $input -and ($input -eq 'q' -or $input -eq 'Q')) {
+                $selectedIndex = -1
+                break
+            }
+
+            if ([int]::TryParse($input, [ref]$selectedIndex)) {
+                if ($selectedIndex -ge 1 -and $selectedIndex -le $namesFiles.Count) {
+                    $selectedIndex--
+                    break
+                } else {
+                    $selectedIndex = $null
+                }
+            }
+            Write-Host "Invalid selection. Please try again." -ForegroundColor red
+        } while ($null -ne $selectedIndex)
+
+        if ($selectedIndex -eq -1) {
             continue
         }
-        $namesFile = $namesFile.Trim()
 
-        # Проверяем существование файла
-        if (-not (Test-Path $namesFile)) {
-            Write-Host "ERROR: Names file not found: $namesFile" -ForegroundColor red
-            continue
-        }
+        $namesFile = $namesFiles[$selectedIndex].FullName
+
+        Write-Host "Selected: $($namesFiles[$selectedIndex].Name)" -ForegroundColor green
 
         # Базовый каталог берём из config.json
         Write-Host "Using base directory from config.json: $baseStudentDir" -ForegroundColor cyan
