@@ -112,7 +112,7 @@ pwsh ./prepare_main.ps1
 
 Интерактивное меню:
 1. **"Prepare names file"** — запускает `prepare_scripts/prepare_names.ps1` для генерации списка имён студентов
-2. **"Create student directories"** — запускает `prepare_scripts/make_folders.ps1` для создания папок (запрашивает путь к файлу с именами и базовый каталог)
+2. **"Create student directories"** — запускает `prepare_scripts/make_folders.ps1` для создания папок (запрашивает путь к файлу с именами, базовый каталог берётся из `config.json`)
 3. **"Quit"** — выход
 
 Пример:
@@ -124,7 +124,7 @@ Select action number (1-3) or 'q' to quit: 1
 
 Select action number (1-3) or 'q' to quit: 2
 Enter names file path (e.g. 304_DB_names.txt): 304_DB_names.txt
-Enter base directory path (e.g. /home/andrey/labs/DBTech): /home/andrey/labs/DBTech
+Using base directory from config.json: /home/andrey/labs/DBTech
 ```
 
 ---

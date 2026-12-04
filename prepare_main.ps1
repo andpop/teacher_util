@@ -1,5 +1,15 @@
 #!pwsh
 
+# Загружаем конфигурацию
+$configPath = Join-Path $PSScriptRoot "config.json"
+if (-not (Test-Path $configPath)) {
+    Write-Host "ERROR: Config file not found: $configPath" -ForegroundColor red
+    exit 1
+}
+
+$config = Get-Content $configPath -Raw | ConvertFrom-Json
+$baseStudentDir = $config.baseStudentDir
+
 function Show-Menu {
     Write-Host ""
     Write-Host "========================================================" -ForegroundColor cyan
@@ -72,18 +82,12 @@ do {
             continue
         }
 
-        Write-Host -NoNewline "Enter base directory path (e.g. /home/andrey/labs/DBTech): " -ForegroundColor cyan
-        $baseDir = [Console]::ReadLine()
-
-        if (-not $baseDir -or $baseDir.Trim() -eq "") {
-            Write-Host "Base directory cannot be empty." -ForegroundColor red
-            continue
-        }
-        $baseDir = $baseDir.Trim()
+        # Базовый каталог берём из config.json
+        Write-Host "Using base directory from config.json: $baseStudentDir" -ForegroundColor cyan
 
         # Проверяем существование каталога
-        if (-not (Test-Path $baseDir)) {
-            Write-Host "ERROR: Base directory not found: $baseDir" -ForegroundColor red
+        if (-not (Test-Path $baseStudentDir)) {
+            Write-Host "ERROR: Base directory not found: $baseStudentDir" -ForegroundColor red
             continue
         }
 
@@ -91,7 +95,7 @@ do {
         Write-Host "Running $label..." -ForegroundColor yellow
         Write-Host ""
 
-        & $scriptName -namesFile $namesFile -baseDir $baseDir
+        & $scriptName -namesFile $namesFile -baseDir $baseStudentDir
     }
     else {
         Write-Host ""
