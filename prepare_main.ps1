@@ -114,6 +114,19 @@ do {
 
         Write-Host "Selected: $($namesFiles[$selectedIndex].Name)" -ForegroundColor green
 
+        # Показать список существующих подкаталогов
+        Write-Host ""
+        $subdirs = Get-ChildItem -Path $baseStudentDir -Attributes Directory
+        if ($subdirs.Count -gt 0) {
+            Write-Host "Existing subdirectories in $baseStudentDir:" -ForegroundColor yellow
+            foreach ($dir in $subdirs) {
+                Write-Host "  - $($dir.Name)" -ForegroundColor darkGray
+            }
+        }
+        else {
+            Write-Host "No existing subdirectories in $baseStudentDir" -ForegroundColor darkGray
+        }
+
         # Запрос каталога для изучаемой дисциплины
         Write-Host ""
         Write-Host -NoNewline "Enter discipline directory name (e.g. DBTech): " -ForegroundColor cyan
