@@ -118,7 +118,7 @@ do {
         Write-Host ""
         $subdirs = Get-ChildItem -Path $baseStudentDir -Attributes Directory
         if ($subdirs.Count -gt 0) {
-            Write-Host "Existing subdirectories in $baseStudentDir:" -ForegroundColor yellow
+            Write-Host "Existing subdirectories in ${baseStudentDir}:" -ForegroundColor yellow
             foreach ($dir in $subdirs) {
                 Write-Host "  - $($dir.Name)" -ForegroundColor darkGray
             }
