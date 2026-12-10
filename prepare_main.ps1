@@ -19,7 +19,8 @@ function Show-Menu {
     Write-Host "Available actions:" -ForegroundColor yellow
     Write-Host "  1. Prepare names file" -ForegroundColor darkGray
     Write-Host "  2. Create student directories" -ForegroundColor darkGray
-    Write-Host "  3. Quit" -ForegroundColor darkGray
+    Write-Host "  3. Create student repositories" -ForegroundColor darkGray
+    Write-Host "  4. Quit" -ForegroundColor darkGray
     Write-Host ""
 }
 
@@ -40,14 +41,14 @@ do {
 
         $actionChoice = $null
         if ([int]::TryParse($input, [ref]$actionChoice)) {
-            if ($actionChoice -ge 1 -and $actionChoice -le 3) {
+            if ($actionChoice -ge 1 -and $actionChoice -le 4) {
                 break
             }
         }
         Write-Host "Invalid selection. Please try again." -ForegroundColor red
     } while ($true)
 
-    if ($actionChoice -eq 3) {
+    if ($actionChoice -eq 4) {
         Write-Host ""
         Write-Host "Goodbye!" -ForegroundColor darkGray
         exit 0
@@ -56,6 +57,7 @@ do {
     $scriptMap = @{
         1 = @{ script = "./prepare_scripts/prepare_names.ps1"; label = "Prepare names file" }
         2 = @{ script = "./prepare_scripts/make_folders.ps1";  label = "Create student directories" }
+        3 = @{ script = "./prepare_scripts/make_repos.ps1";   label = "Create student repositories" }
     }
     $current = $scriptMap[$actionChoice]
     $scriptName = $current.script
@@ -164,6 +166,64 @@ do {
         Write-Host ""
 
         & $scriptName -namesFile $namesFile -baseDir $fullBaseDir
+    }
+    elseif ($actionChoice -eq 3) {
+        # Ищем файлы *_names.txt в папке prepare_scripts
+        $namesDir = Join-Path $PSScriptRoot "prepare_scripts"
+        $namesFiles = Get-ChildItem -Path $namesDir -Filter "*_names.txt"
+
+        if ($namesFiles.Count -eq 0) {
+            Write-Host ""
+            Write-Host "ERROR: No names files ( *_names.txt ) found in $namesDir" -ForegroundColor red
+            Write-Host "Run 'Prepare names file' first." -ForegroundColor yellow
+            continue
+        }
+
+        Write-Host ""
+        Write-Host "Available names files:" -ForegroundColor yellow
+        for ($i = 0; $i -lt $namesFiles.Count; $i++) {
+            Write-Host "  $($i + 1). $($namesFiles[$i].Name)" -ForegroundColor darkGray
+        }
+        Write-Host ""
+
+        $selectedIndex = $null
+        do {
+            $prompt = "Select names file number (1-$($namesFiles.Count)) or 'q' to quit: "
+            Write-Host $prompt -NoNewline -ForegroundColor cyan
+            $input = [Console]::ReadLine()
+
+            if ($null -ne $input -and ($input -eq 'q' -or $input -eq 'Q')) {
+                $selectedIndex = -1
+                break
+            }
+
+            if ([int]::TryParse($input, [ref]$selectedIndex)) {
+                if ($selectedIndex -ge 1 -and $selectedIndex -le $namesFiles.Count) {
+                    $selectedIndex--
+                    break
+                } else {
+                    $selectedIndex = $null
+                }
+            }
+            Write-Host "Invalid selection. Please try again." -ForegroundColor red
+        } while ($null -ne $selectedIndex)
+
+        if ($selectedIndex -eq -1) {
+            continue
+        }
+
+        $namesFile = $namesFiles[$selectedIndex].FullName
+        Write-Host "Selected: $($namesFiles[$selectedIndex].Name)" -ForegroundColor green
+
+        # Используем teacherRepo из config.json
+        $teacherRepo = $config.teacherRepo
+
+        Write-Host "Using teacher repo: $teacherRepo" -ForegroundColor cyan
+        Write-Host ""
+        Write-Host "Running $label..." -ForegroundColor yellow
+        Write-Host ""
+
+        & $scriptName -namesFile $namesFile -teacherRepoBase $teacherRepo
     }
     else {
         Write-Host ""
