@@ -14,7 +14,8 @@
       "Bash(git mv *)",
       "Bash(git checkout *)",
       "Bash(git show *)",
-      "Bash(mkdir *)"
+      "Bash(mkdir *)",
+      "Bash(echo *)"
     ]
   },
   "$version": 3
