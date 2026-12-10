@@ -37,7 +37,7 @@ function Check-PullRequest {
         Write-Host "Check script: $fullCheckScript" -ForegroundColor cyan
         Write-Host ""
 
-        & $fullCheckScript -studentDir $studentDir -task $task
+        & $fullCheckScript -studentDir $studentDir -task $task -checksHelpersPath "${PSScriptRoot}/checks_for_task.ps1"
 
         Write-Host $studentDir -ForegroundColor yellow
         Write-Host $title -ForegroundColor yellow
