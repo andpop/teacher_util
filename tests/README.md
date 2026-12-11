@@ -27,6 +27,8 @@ tests/
 ├── setup.Tests.ps1             # Общие хелперы, моки, утилиты
 ├── main.Tests.ps1              # Тесты для main.ps1
 ├── prepare_main.Tests.ps1      # Тесты для prepare_main.ps1 и prepare_scripts/
+├── make_repos.Tests.ps1        # Тесты для make_repos.ps1
+├── run_tests.ps1               # Автономный запускатель (без Pester)
 ```
 
 ## Запуск тестов
@@ -99,6 +101,23 @@ Invoke-Pester -Path './tests' -Verbose
 | **Статистика создания** | Вывод Summary с подсчётом Created/Skipped |
 | **Обработка students.txt** | Проверка формата, игнорирование комментариев |
 | **Генерация выходных файлов** | Корректность формирования `*_names.txt` |
+
+### make_repos.Tests.ps1
+
+| Сценарий | Описание |
+|---|---|
+| **Параметры командной строки** | namesFile, teacherRepoBase — обязательные |
+| **Валидация namesFile** | Test-Path, непустое содержимое, сообщения об ошибках |
+| **Валидация token** | Поиск token.txt, проверка непустоты, fallback-пути |
+| **Парсинг teacherRepoBase** | Извлечение username/org из URL API GitHub |
+| **Формирование URL** | repoBaseUrl для проверки, проверка существования |
+| **JSON body создания** | name, description, private — формат валиден |
+| **Заголовки API** | Authorization (Token), Accept (v3+json) |
+| **Обработка строк** | Пропуск пустых строк и комментариев (#) |
+| **Статистика** | createdCount, skippedCount, errorCount, Summary |
+| **GET-запрос проверки** | HTTP GET, обработка 404, Invoke-RestMethod, catch |
+| **POST-запрос создания** | URL /user/repos, HTTP POST, application/json |
+| **Консольный вывод** | Write-Host с цветами, [SKIP]/[OK]/[ERROR] |
 
 ### setup.Tests.ps1
 

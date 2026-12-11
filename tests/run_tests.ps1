@@ -13,6 +13,7 @@
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $rootDir = Split-Path -Parent $here
+$prepareDir = Join-Path $rootDir 'prepare_scripts'
 
 $passed = 0
 $failed = 0
@@ -107,6 +108,7 @@ Write-Section "3. Проверка синтаксиса PowerShell"
     'setup.Tests.ps1',
     'main.Tests.ps1',
     'prepare_main.Tests.ps1',
+    'make_repos.Tests.ps1',
     'main.ps1',
     'prepare_main.ps1',
     'scripts/check_prs.ps1',
@@ -115,7 +117,8 @@ Write-Section "3. Проверка синтаксиса PowerShell"
     'scripts/pull_requests.ps1',
     'scripts/checks_for_task.ps1',
     'prepare_scripts/prepare_names.ps1',
-    'prepare_scripts/make_folders.ps1'
+    'prepare_scripts/make_folders.ps1',
+    'prepare_scripts/make_repos.ps1'
 ) | ForEach-Object {
     $filePath = Join-Path $rootDir $_
     $relativePath = $_
@@ -284,9 +287,64 @@ Write-TestResult "Содержит Check-Path" ($checksContent -match 'Check-Pat
 Write-TestResult "Содержит Check-Command" ($checksContent -match 'Check-Command')
 
 # ============================================================
-# 10. Проверка .gitignore
+# 10. Проверка make_repos.ps1
 # ============================================================
-Write-Section "10. Проверка безопасности (.gitignore)"
+Write-Section "10. Проверка make_repos.ps1 (создание GitHub-репозиториев)"
+
+if (Test-Path (Join-Path $prepareDir 'make_repos.ps1')) {
+    $makeReposContent = Get-Content (Join-Path $prepareDir 'make_repos.ps1') -Raw
+
+    Write-TestResult "Существует make_repos.ps1" $true
+
+    Write-TestResult "Требует namesFile" ($makeReposContent -match 'namesFile')
+    Write-TestResult "Требует teacherRepoBase" ($makeReposContent -match 'teacherRepoBase')
+    Write-TestResult "Имеет оба параметра Mandatory" ($makeReposContent -match 'Mandatory=\$true')
+
+    Write-TestResult "Проверяет Test-Path для namesFile" ($makeReposContent -match 'Test-Path.*namesFile')
+
+    Write-TestResult "Проверяет непустое содержимое namesFile" ($makeReposContent -match 'names\.Count')
+
+    Write-TestResult "Ищет token.txt" ($makeReposContent -match 'token\.txt')
+
+    Write-TestResult "Ищет token относительно PSScriptRoot" ($makeReposContent -match 'PSScriptRoot')
+
+    Write-TestResult "Извлекает username из teacherRepoBase" ($makeReposContent -match 'repos/.*TrimEnd|TrimEnd.*repos/')
+
+    Write-TestResult "Формирует URL /user/repos для создания" ($makeReposContent -match '/user/repos')
+
+    Write-TestResult "Использует JSON body для создания репозитория" ($makeReposContent -match 'ConvertTo-Json')
+
+    Write-TestResult 'JSON body содержит description' ($makeReposContent -match 'description.*Student lab repository')
+
+    Write-TestResult "Проверяет 404 как 'репозиторий не существует'" ($makeReposContent -match '404')
+
+    Write-TestResult "Обрабатывает ошибки через catch" ($makeReposContent -match 'catch')
+
+    Write-TestResult "Содержит статистику createdCount" ($makeReposContent -match 'createdCount')
+    Write-TestResult "Содержит статистику skippedCount" ($makeReposContent -match 'skippedCount')
+    Write-TestResult "Содержит статистику errorCount" ($makeReposContent -match 'errorCount')
+
+    Write-TestResult "Выводит Summary в конце" ($makeReposContent -match 'Summary')
+
+    Write-TestResult "Использует заголовок Authorization" ($makeReposContent -match 'Authorization')
+
+    Write-TestResult "Использует заголовок Accept" ($makeReposContent -match 'Accept.*application/vnd\.github')
+
+    Write-TestResult "Показывает [SKIP] для существующих" ($makeReposContent -match '\[SKIP\]')
+    Write-TestResult "Показывает [OK] для созданных" ($makeReposContent -match '\[OK\]')
+    Write-TestResult "Показывает [ERROR] для ошибок" ($makeReposContent -match '\[ERROR\]')
+
+    Write-TestResult "Игнорирует пустые строки" ($makeReposContent -match 'name -eq ""|name -eq\s+""')
+    Write-TestResult "Игнорирует комментарии (#)" ($makeReposContent -match 'StartsWith.*#|StartsWith.*#')
+}
+else {
+    Write-TestResult "Существует make_repos.ps1" $false "Файл не найден в prepare_scripts/"
+}
+
+# ============================================================
+# 11. Проверка .gitignore
+# ============================================================
+Write-Section "11. Проверка безопасности (.gitignore)"
 
 $gitignorePath = Join-Path $rootDir '.gitignore'
 if (Test-Path $gitignorePath) {
