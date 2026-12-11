@@ -1,4 +1,6 @@
 {
     "baseStudentDir": "/home/andrey/labs",
-    "teacherRepo": "https://api.github.com/repos/andpop-mrsu"
+    "teacherRepo": "https://api.github.com/repos/andpop-mrsu",
+    "teacher_git_profile": "git@github.com-mrsu:andpop-mrsu",
+    "teacher_email": "andrvpopov@gmail.com"
 }

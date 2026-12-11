@@ -20,7 +20,8 @@ function Show-Menu {
     Write-Host "  1. Prepare names file" -ForegroundColor darkGray
     Write-Host "  2. Create student directories" -ForegroundColor darkGray
     Write-Host "  3. Create student repositories" -ForegroundColor darkGray
-    Write-Host "  4. Quit" -ForegroundColor darkGray
+    Write-Host "  4. Link local repositories to GitHub" -ForegroundColor darkGray
+    Write-Host "  5. Quit" -ForegroundColor darkGray
     Write-Host ""
 }
 
@@ -41,14 +42,14 @@ do {
 
         $actionChoice = $null
         if ([int]::TryParse($input, [ref]$actionChoice)) {
-            if ($actionChoice -ge 1 -and $actionChoice -le 4) {
+            if ($actionChoice -ge 1 -and $actionChoice -le 5) {
                 break
             }
         }
         Write-Host "Invalid selection. Please try again." -ForegroundColor red
     } while ($true)
 
-    if ($actionChoice -eq 4) {
+    if ($actionChoice -eq 5) {
         Write-Host ""
         Write-Host "Goodbye!" -ForegroundColor darkGray
         exit 0
@@ -58,6 +59,7 @@ do {
         1 = @{ script = "./prepare_scripts/prepare_names.ps1"; label = "Prepare names file" }
         2 = @{ script = "./prepare_scripts/make_folders.ps1";  label = "Create student directories" }
         3 = @{ script = "./prepare_scripts/make_repos.ps1";   label = "Create student repositories" }
+        4 = @{ script = "./prepare_scripts/link_repos.ps1";  label = "Link local repositories to GitHub" }
     }
     $current = $scriptMap[$actionChoice]
     $scriptName = $current.script
@@ -224,6 +226,15 @@ do {
         Write-Host ""
 
         & $scriptName -namesFile $namesFile -teacherRepoBase $teacherRepo
+    }
+    elseif ($actionChoice -eq 4) {
+        # Link local repositories — читает config.json внутри скрипта
+        # Запрашивает имя подкаталога с репозиториями
+        Write-Host ""
+        Write-Host "Running $label..." -ForegroundColor yellow
+        Write-Host ""
+
+        & $scriptName
     }
     else {
         Write-Host ""
