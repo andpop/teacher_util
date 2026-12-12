@@ -57,8 +57,8 @@ do {
 
     $scriptMap = @{
         1 = @{ script = "./prepare_scripts/prepare_names.ps1"; label = "Prepare names file" }
-        2 = @{ script = "./prepare_scripts/make_folders.ps1";  label = "Create student directories" }
-        3 = @{ script = "./prepare_scripts/make_repos.ps1";   label = "Create student repositories" }
+        2 = @{ script = "./prepare_scripts/make_folders.ps1";  label = "Create student directories (from file)" }
+        3 = @{ script = "./prepare_scripts/make_repos.ps1";   label = "Create student repositories (from file)" }
         4 = @{ script = "./prepare_scripts/link_repos.ps1";  label = "Link local repositories to GitHub" }
     }
     $current = $scriptMap[$actionChoice]
