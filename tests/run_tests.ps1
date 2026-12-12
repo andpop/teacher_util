@@ -118,7 +118,8 @@ Write-Section "3. Проверка синтаксиса PowerShell"
     'scripts/checks_for_task.ps1',
     'prepare_scripts/prepare_names.ps1',
     'prepare_scripts/make_folders.ps1',
-    'prepare_scripts/make_repos.ps1'
+    'prepare_scripts/make_repos.ps1',
+    'prepare_scripts/link_repos.ps1'
 ) | ForEach-Object {
     $filePath = Join-Path $rootDir $_
     $relativePath = $_
